@@ -10,6 +10,8 @@ test('production build is deterministic, self-contained, and contains the comple
   }
   assert.match(html, /function drawOriginalRocket\(t\)/);
   assert.match(html, /ASCII Galaxy Portfolio/);
+  assert.match(html, /<section id="project-lunaros"/);
+  assert.match(html, /<button type="button" data-project="lunaros">/);
   assert.match(html, /Pause ambience/);
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+rel="stylesheet"/);
   assert.doesNotMatch(html, /\/\* JOURNEY_|\/\* ORIGINAL_ROCKET|\{\{ASCII_NAME|\{\{ENGINEERING_NOTES/);

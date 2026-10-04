@@ -54,9 +54,8 @@ function build() {
   const output = path.join(root, 'dist');
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, 'index.html'), html);
-  for (const file of ['favicon.svg', 'robots.txt']) {
-    fs.copyFileSync(path.join(root, 'public', file), path.join(output, file));
-  }
+  // Static files (favicon, crawler directives, project media) are served beside the page.
+  fs.cpSync(path.join(root, 'public'), output, { recursive: true });
   console.log(`Built dist/index.html (${(Buffer.byteLength(html) / 1024).toFixed(1)} KiB).`);
 }
 

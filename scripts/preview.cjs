@@ -13,7 +13,9 @@ const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
-  ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']]
+  ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
+  ['/media/lunaros-poster.jpg', ['media/lunaros-poster.jpg', 'image/jpeg']],
+  ['/media/lunaros-demo.mp4', ['media/lunaros-demo.mp4', 'video/mp4']]
 ]);
 const server = http.createServer((request, response) => {
   if (!['GET', 'HEAD'].includes(request.method)) {
@@ -31,13 +33,27 @@ const server = http.createServer((request, response) => {
       response.writeHead(500).end('Build output unavailable. Run npm run build.');
       return;
     }
-    response.writeHead(200, {
+    const headers = {
       'Content-Type': file[1],
-      'Content-Length': content.length,
+      'Accept-Ranges': 'bytes',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin'
-    });
+    };
+    // Browsers request video in byte ranges to start playback and seek.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range || '');
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(content.length - Number(range[2]), 0);
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), content.length - 1) : content.length - 1;
+      if (start > end || start >= content.length) {
+        response.writeHead(416, { 'Content-Range': `bytes */${content.length}` }).end();
+        return;
+      }
+      response.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${content.length}`, 'Content-Length': end - start + 1 });
+      response.end(request.method === 'HEAD' ? undefined : content.subarray(start, end + 1));
+      return;
+    }
+    response.writeHead(200, { ...headers, 'Content-Length': content.length });
     response.end(request.method === 'HEAD' ? undefined : content);
   });
 });

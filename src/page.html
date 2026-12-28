@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#1b0e2e">
 <title>{{PLAIN}}, by Lucas Ligenza</title>
 <meta name="description" content="{{INTRO}}">
@@ -59,6 +59,12 @@
   <div id="sign" data-text="{{SIGN}}" aria-hidden="true"></div>
 </section>
 </main>
+<button id="terminal-open" type="button" aria-expanded="false" aria-controls="terminal" aria-label="Terminal: ask about Lucas or type a command" title="Open the terminal (press /)">&gt;_</button>
+<section id="terminal" aria-label="Terminal" hidden>
+  <header><b>ask.lucas</b><button id="terminal-close" type="button" aria-label="Close the terminal">Close</button></header>
+  <div id="terminal-log" role="log" tabindex="0" aria-label="Terminal output"></div>
+  <form><label for="terminal-line">&gt;</label><input id="terminal-line" name="line" maxlength="300" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="What has Lucas built?" aria-label="Question or command"></form>
+</section>
 <script>/* SCRIPT */</script>
 </body>
 </html>

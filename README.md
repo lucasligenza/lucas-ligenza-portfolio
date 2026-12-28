@@ -8,15 +8,17 @@ A circuit board, drawn in glowing pixels and ASCII. A charge leaves the processo
 
 ## How it works
 
-There are no runtime dependencies. The page is plain HTML and CSS, readable without JavaScript. One script paints the world behind it on canvas, three screen pixels to each drawn pixel.
+The page has no libraries. It is plain HTML and CSS, readable without JavaScript. One script paints the world behind it on canvas, three screen pixels to each drawn pixel.
 
 - **The traces follow the page.** They are laid from the position of the stops, and laid again when the page changes shape.
 - **The board is baked in tiles** as you reach them. Wiring, parts and unlit chips are drawn once.
 - **Everything that moves is redrawn on one small canvas** about 30 times a second: the charge, the bits beside it, lit chips and the sign. It scrolls with the page, so nothing slides out of place.
 - **The hardware beside each chip is about the work**: agents passing messages at IBM, registers flipping at Broadcom, logic gates for Pondputer. It wakes with its chip.
 - **The circuit beside Pondputer works.** Flip its switches and swap its gates to light the lamp.
-- **Two projects have their own pages**, each with its own board.
+- **Two projects have their own pages**, each with its own board. Pondputer's has three small puzzles to play.
 - **The wiring reacts.** It lights around the mouse and in rings from a click.
+- **The terminal** takes commands and moves the charge, and answers questions with Claude from what the site already says.
+- **The GitHub chip** lights a day for each day of public commits.
 - **Sound is off until you turn it on.** Chips hum as they wake, and the gates click.
 - **The recruiter view** is the same content on a plain page with no script.
 - **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The charge still follows your scrolling.
@@ -36,6 +38,9 @@ Experience, projects and skills are in [`src/content.cjs`](src/content.cjs). Add
 | `src/board.js` | The painted board |
 | `src/facts.html` | The recruiter view |
 | `src/sound.js` | Sounds, synthesized as they play |
+| `src/terminal.js`, `api/ask.js`, `src/briefing.cjs` | The terminal, its answers and what it knows |
+| `src/puzzle.js` | The puzzles on Pondputer's page |
+| `src/github.js` | The GitHub chip |
 | `src/play.js` | The circuit beside Pondputer |
 | `src/motifs.js` | The small moving pictures beside each chip |
 | `src/name.cjs`, `src/render.cjs` | Build-time drawing of the name and the stops |
@@ -48,11 +53,16 @@ The resume is `public/Lucas-Ligenza-Resume.pdf`. It is a public copy with no pho
 Requires Node.js 24.
 
 ```sh
+npm ci
 npm run build
 npm run preview
 ```
 
 Then open [localhost:4173](http://localhost:4173). `npm test` runs the checks on their own.
+
+## Turn on the terminal's answers
+
+Commands work without any setup. For questions, make an API key in the [Claude Console](https://platform.claude.com) in its own workspace with a monthly spend limit, then add it in Vercel as `ANTHROPIC_API_KEY` and redeploy. `ASK_MODEL` picks a different model.
 
 ## Credits
 

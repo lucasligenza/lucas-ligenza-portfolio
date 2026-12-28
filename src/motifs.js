@@ -168,6 +168,15 @@ const MOTIFS = {
     for (let i = 0; i < 7; i++) { const a = i % 2 ? w * .54 : 8, b = i % 2 ? 12 : w * .66, yy = 36 + i * 17; dot(g, p.mid, a, yy, w * .32, 11); dot(g, p.back, a + 1, yy + 1, Math.round(w * .32) - 2, 9); dot(g, p.low, a + 3, yy + 3, w * .2, 1); dot(g, p.low, a + 3, yy + 6, w * .14, 1); dot(g, p.hi, b, yy + 2, 6); line(g, p.low, w / 2, yy, w / 2, yy + 17); }
     g.restore();
   },
+  // Days of public commits, newest at the bottom right. Filled in by github.js.
+  commits(g, p, w, h, t) {
+    const S = Math.floor((h - 4) / 7), cols = 7, left = Math.round((w - cols * S) / 2), top = Math.round((h - 7 * S) / 2), wave = (t * 6) % (cols + 14);
+    for (let x = 0; x < cols; x++) for (let y = 0; y < 7; y++) {
+      const ago = (cols - 1 - x) * 7 + 6 - y, n = commits?.[ago] || 0, near = Math.abs(x + y * .4 - wave) < 1;
+      dot(g, n > 5 || (n && near) ? p.hi : n ? p.mid : p.low, left + x * S, top + y * S, S - 1);
+    }
+    if (commits?.[0] && t % 1.4 < .7) dot(g, '#fffbe6', left + (cols - 1) * S, top + 6 * S, S - 1);
+  },
   // A path feeling its way around stones to the far side.
   route(g, p, w, h, t) {
     const S = 5, cols = Math.floor((w - 4) / S), rows = Math.floor((h - 4) / S), round = Math.floor(t / 7), key = (x, y) => y * cols + x, stone = (x, y) => x > 1 && x < cols - 2 && hash(Math.floor(x / 2), Math.floor(y / 2) + round * 9, 31) > .66;

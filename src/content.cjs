@@ -67,6 +67,11 @@ const projects = [
     text: ['A circuit board drawn in pixels and ASCII, with no libraries. The page you are reading is plain HTML; the traces, chips and charge are painted behind it.'],
     tags: ['JavaScript', 'Canvas', 'CSS', 'Node.js'],
     links: [github('lucas-ligenza-portfolio')]
+  },
+  {
+    id: 'github', show: 'commits', live: true, name: 'On GitHub', kind: 'Public work',
+    text: ['Each light on this chip is a day, and it lights up when I push public code. Most of my work is in private repositories, so this is only part of it.'],
+    links: [{ label: 'See my GitHub', href: 'https://github.com/lucasligenza' }]
   }
 ];
 

@@ -45,7 +45,7 @@ test('nothing private or local is published', () => {
 test('links between pages lead somewhere', () => {
   for (const [, href] of all.join('').matchAll(/href="(\/[^"]*)"/g)) {
     const [file, id] = href.split('#'), page = pages.find(item => file === `/projects/${item.id}/`);
-    if (file === '/facts/') continue;
+    if (file === '/facts/' || href.startsWith('//')) continue;
     if (file === '/' || page) { if (id) assert.ok(ids.includes(id), href); } else assert.ok(fs.existsSync(path.join(__dirname, '../public', file)), href);
   }
 });
@@ -68,5 +68,15 @@ test('the recruiter view is small, complete and has no script', () => {
   assert.ok(Buffer.byteLength(factsPage) < 20000);
   assert.doesNotMatch(factsPage, /<script|\{\{/);
   for (const item of experience) assert.ok(factsPage.includes(item.role.replaceAll('&', '&amp;')), item.role);
-  for (const item of projects) assert.ok(factsPage.includes(item.name), item.name);
+  for (const item of projects.filter(entry => !entry.live)) assert.ok(factsPage.includes(item.name), item.name);
+});
+
+test('every small puzzle can be solved, and none starts solved', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/puzzle.js'), 'utf8').split('\n(() => {')[0];
+  const { STONES, PONDS, passes } = new Function(`${source}; return { STONES, PONDS, passes };`)();
+  const names = Object.keys(STONES), sets = names.flatMap(f => names.flatMap(g => names.map(h => [f, g, h])));
+  PONDS.forEach((pond, i) => {
+    assert.ok(sets.some(set => passes(set, i).every(Boolean)), pond.goal);
+    assert.ok(!passes(['OR', 'AND', 'AND'], i).every(Boolean), pond.goal);
+  });
 });

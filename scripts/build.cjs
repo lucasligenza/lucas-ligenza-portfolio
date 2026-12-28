@@ -28,8 +28,16 @@ const fontFaces = () => FONTS.map(([family, weight, file]) => {
   return `@font-face{font-family:'${family}';font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}`;
 }).join('\n');
 
+// Where the terminal can go.
+const places = [
+  { id: 'experience', label: 'my experience', names: ['experience', 'work', 'jobs'] }, { id: 'projects', label: 'the projects', names: ['projects', 'project'] },
+  { id: 'toolkit', label: 'the skills', names: ['skills', 'tools', 'toolkit'] }, { id: 'contact', label: 'the contact sign', names: ['contact', 'email', 'linkedin'] }, { id: 'top', label: 'the top', names: ['top', 'home', 'start'] },
+  ...experience.map(item => ({ id: `stop-${item.id}`, label: item.place, names: [item.place.toLowerCase(), item.id, item.id.replaceAll('-', ' ')] })),
+  ...projects.filter(item => !item.live).map(item => ({ id: `project-${item.id}`, label: item.name, names: [item.id, item.name.toLowerCase()], ...(pages.some(page => page.id === item.id) && { page: `/projects/${item.id}/` }) }))
+];
+
 const boardScript = () => {
-  const script = `{\n'use strict';\n${read('stage.js')}\n${read('motifs.js')}\n${read('sound.js')}\n${read('play.js')}\n${read('board.js')}}`;
+  const script = `{\n'use strict';\nconst PLACES = ${JSON.stringify(places)};\n${read('stage.js')}\n${read('github.js')}\n${read('motifs.js')}\n${read('sound.js')}\n${read('play.js')}\n${read('board.js')}\n${read('puzzle.js')}\n${read('terminal.js')}}`;
   new vm.Script(script, { filename: 'site.js' });
   return script;
 };

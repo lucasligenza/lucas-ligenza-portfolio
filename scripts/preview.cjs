@@ -23,7 +23,12 @@ const files = new Map([
   ['/media/pondputer.webp', ['media/pondputer.webp', 'image/webp']],
   ['/media/pondputer-logo.png', ['media/pondputer-logo.png', 'image/png']]
 ]);
+const ask = require('../api/ask.js');
 const server = http.createServer((request, response) => {
+  if (request.url === '/api/ask') {
+    const parts = []; request.on('data', part => parts.push(part)).on('end', () => { request.body = Buffer.concat(parts).toString(); ask(request, response); });
+    return;
+  }
   if (!['GET', 'HEAD'].includes(request.method)) {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end('Method not allowed');
     return;

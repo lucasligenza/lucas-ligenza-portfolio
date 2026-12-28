@@ -1,0 +1,130 @@
+:root {
+  --void: #150a24; --ivory: #fff3da; --gold: #ffc25c; --pink: #ffa6dc;
+  --ink: #efe6f6; --soft: #bda9d3; --glass: rgba(20, 10, 34, .95); --edge: #5b3d86;
+  --pixel: 'Pixelify Sans', ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 88px; background: #1b0e2e; }
+body { margin: 0; position: relative; overflow-x: clip; color: var(--ink); font: 17px/1.6 'IBM Plex Sans', system-ui, sans-serif; }
+/* The pixel face draws its fi and fl ligatures like a capital A. */
+h1, h2, h3, .bar, .button, .tags, .links, .role { font-family: var(--pixel); font-variant-ligatures: none; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; width: 100%; height: auto; }
+a { color: var(--ivory); text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 5px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 16px; background: var(--gold); color: var(--void); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* The painted world sits behind the page: ground in tiles, then everything that moves. */
+#ground, #life { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+#ground { width: 100%; height: 100%; overflow: hidden; z-index: -2; }
+#ground canvas { position: absolute; left: 0; }
+#ground canvas, #life { image-rendering: pixelated; }
+
+/* Pixel corners: four hard shadows leave the corner pixel empty. */
+.card, .button, .bar { --e: 3px; box-shadow: 0 calc(-1 * var(--e)) 0 var(--line, var(--edge)), 0 var(--e) 0 var(--line, var(--edge)), calc(-1 * var(--e)) 0 0 var(--line, var(--edge)), var(--e) 0 0 var(--line, var(--edge)); }
+
+.bar { position: fixed; z-index: 10; top: 15px; left: 50%; translate: -50% 0; width: min(1180px, calc(100% - 38px)); display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--glass); font-size: 18px; }
+.bar nav { display: flex; margin-left: auto; }
+.bar a, .bar button { display: flex; align-items: center; min-height: 48px; padding: 0 14px; color: var(--soft); background: none; border: 0; font: inherit; text-decoration: none; cursor: pointer; }
+.bar a:hover, .bar button:hover, .bar a[aria-current] { color: var(--ivory); }
+.bar .mark { color: var(--gold); font-size: 24px; font-weight: 600; }
+#motion { min-width: 78px; justify-content: center; }
+
+.hero, .trail, .toolkit, .contact { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.hero { min-height: max(680px, 100svh); display: flex; align-items: center; padding: 110px 0 90px; }
+.hero-copy { width: min(500px, 50vw); }
+.name { display: block; width: 100%; height: auto; }
+.role { margin-top: 34px; font-size: 26px; line-height: 1.25; color: var(--ivory); }
+.intro { margin-top: 10px; max-width: 34em; font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 28px; }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: var(--glass); color: var(--ink); font-size: 19px; text-decoration: none; }
+.button:hover { --line: var(--gold); color: var(--ivory); }
+.button.main { --line: var(--gold); background: var(--gold); color: var(--void); }
+.button.main:hover { --line: var(--ivory); background: var(--ivory); }
+
+h2 { font-size: clamp(38px, 3.6vw, 50px); font-weight: 600; line-height: 1.05; color: var(--ivory); }
+.head { width: fit-content; max-width: 420px; }
+.head p { margin-top: 12px; font-size: 18px; }
+.trail { padding-top: 120px; }
+#projects { padding-bottom: 200px; }
+.stops { margin-top: 70px; }
+
+.stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 120px; align-items: center; min-height: 380px; }
+.stop + .stop { margin-top: 90px; }
+.stop .mark-spot { grid-area: 1 / 1; justify-self: center; display: grid; place-items: center; width: 180px; height: 156px; }
+.stop .card { grid-area: 1 / 2; }
+.stop:nth-child(even) .mark-spot { grid-area: 1 / 2; }
+.stop:nth-child(even) .card { grid-area: 1 / 1; }
+.icon { display: block; width: calc(var(--w) * 3px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 12px rgba(255, 176, 84, .5)); transition: filter .35s, opacity .35s; }
+/* A chip is dark until the charge reaches it. */
+.tool .kit li { transition: border-color .35s; }
+.tool.on .kit li { border-color: #a87a35; }
+.live .stop:not(.on) .icon { filter: grayscale(1) brightness(.75); opacity: .55; }
+img.icon { width: 132px; image-rendering: auto; }
+
+.card { --line: #4a3170; padding: 24px 26px; background: rgba(24, 12, 41, .93); }
+.stop.on .card { --line: #a87a35; }
+.card h3 { font-size: 31px; font-weight: 600; line-height: 1.1; color: var(--ivory); }
+.card p + p, .card h3 + p, .sub + p { margin-top: 8px; }
+.when { color: var(--pink); font-weight: 600; font-size: 16px; line-height: 1.3; margin-bottom: 4px; }
+.sub { font-weight: 600; }
+.status { color: var(--gold); }
+.card img { margin: 14px 0; background: var(--void); }
+.points { margin-top: 12px; }
+.points li { position: relative; padding-left: 22px; }
+.points li + li { margin-top: 6px; }
+.points li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; background: var(--gold); }
+.tags { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 14px; color: var(--soft); font-size: 17px; line-height: 1.4; }
+.links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 8px !important; font-size: 19px; }
+.links a { display: flex; align-items: center; min-height: 44px; }
+.toolkit { padding: 40px 0 150px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px 100px; margin-top: 44px; }
+.card.tool { padding: 22px 26px 24px; }
+.card.on { --line: #a87a35; }
+.tool h3 { font-size: 25px; }
+.kit { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.kit li { padding: 3px 11px; background: rgba(255, 194, 92, .09); border: 1px solid #5d4430; font-size: 16px; line-height: 1.45; }
+/* Gold contacts along the bottom, like a memory stick. */
+.tool::after { content: ''; position: absolute; left: 24px; right: 24px; bottom: -18px; height: 15px; background: repeating-linear-gradient(90deg, #b98a3e 0 12px, transparent 12px 18px); }
+.tool { position: relative; }
+.contact { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 720px; padding: 80px 0 130px; }
+.mail { font: 600 18px 'IBM Plex Sans', system-ui, sans-serif; }
+.contact p { margin: 16px 0 28px; max-width: 32em; font-size: 18px; }
+#sign { height: 300px; }
+
+@media (max-width: 960px) {
+  .hero { min-height: max(760px, 100svh); align-items: flex-end; }
+  .hero-copy { width: min(560px, 100%); }
+  .name { max-width: 400px; }
+  .trail { margin-right: 24px; margin-left: auto; width: calc(100% - 24px - 72px); }
+  .toolkit { margin-right: 24px; margin-left: auto; width: calc(100% - 24px - 72px); }
+  .tools { grid-template-columns: minmax(0, 1fr); gap: 52px; }
+  .stop { display: block; min-height: 0; }
+  .stop + .stop { margin-top: 64px; }
+  .stop .mark-spot { justify-self: start; width: 150px; height: 150px; margin: 0 0 22px 8px; }
+  .icon { width: calc(var(--w) * 2px); }
+  img.icon { width: 80px; }
+}
+@media (max-width: 680px) {
+  body { font-size: 16px; }
+  .bar { width: calc(100% - 22px); top: 11px; font-size: 16px; padding: 0 2px; gap: 0; }
+  .bar a, .bar button { padding: 0 9px; }
+  #motion { min-width: 66px; }
+  .hero, .contact { width: calc(100% - 14px - 50px); margin-right: 14px; }
+  .wide { display: none !important; }
+  .role { margin-top: 24px; font-size: 23px; }
+  .intro { font-size: 17px; }
+  .trail, .toolkit { width: calc(100% - 14px - 50px); margin-right: 14px; }
+  .trail { padding-top: 90px; }
+  .card { padding: 18px; }
+  .card h3 { font-size: 27px; }
+  .contact { display: block; padding: 40px 0 90px; }
+  #sign { height: 260px; margin-top: 30px; }
+  .mail { padding: 0 14px; }
+}
+@media (max-width: 372px) { .bar { font-size: 15px; } .bar .mark { display: none; } .bar nav { margin: 0 auto 0 0; } .bar a, .bar button { padding: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

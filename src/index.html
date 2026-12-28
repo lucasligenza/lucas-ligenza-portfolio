@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070d">
+<title>Lucas Ligenza, Associate AI Engineer</title>
+<meta name="description" content="Lucas Ligenza is an Associate AI Engineer at IBM. Follow a pixel path through his experience and projects, across a pond at night.">
+<meta property="og:title" content="Lucas Ligenza, Associate AI Engineer">
+<meta property="og:description" content="Follow a pixel path through my experience and projects, across a pond at night.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lucas-ligenza-portfolio.vercel.app/">
+<meta property="og:image" content="https://lucas-ligenza-portfolio.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>/* STYLES */</style>
+</head>
+<body>
+<a class="skip" href="#experience">Skip to experience</a>
+<div id="ground" aria-hidden="true"></div>
+<canvas id="life" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Lucas Ligenza, back to the top">LL</a>
+  <nav aria-label="Sections">
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#beyond-work" class="wide">Beyond work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button id="motion" type="button" aria-pressed="false">Pause</button>
+</header>
+
+<main>
+<section id="top" class="hero" aria-labelledby="name">
+  <div class="hero-copy">
+    <h1 id="name"><span class="sr">Lucas Ligenza</span>{{NAME}}</h1>
+    <div data-quiet>
+      <p class="role">Associate AI Engineer at IBM</p>
+      <p class="intro">I build agentic AI with federal clients. On my own time I make games, simulations and the occasional tiny computer.</p>
+      <div class="actions">
+        <a class="button main" href="#experience">Walk the path</a>
+        <a class="button" href="#projects">See projects</a>
+        <a class="button" href="https://github.com/lucasligenza" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience" class="trail" aria-labelledby="experienceTitle">
+  <div class="head" id="about" data-quiet>
+    <h2 id="experienceTitle">Where I’ve been</h2>
+    <p>Each lantern is a stop, starting with today and heading back.</p>
+  </div>
+  <ol class="stops" data-path="stones">
+{{EXPERIENCE}}
+  </ol>
+</section>
+
+<section id="projects" class="trail" aria-labelledby="projectsTitle">
+  <div class="head" data-quiet>
+    <h2 id="projectsTitle">What I’ve built</h2>
+    <p>The path turns to water here. Follow the koi.</p>
+  </div>
+  <ol class="stops" data-path="current">
+{{PROJECTS}}
+  </ol>
+</section>
+
+<section id="beyond-work" class="beyond" aria-labelledby="beyondTitle">
+  <div class="head" data-quiet><h2 id="beyondTitle">Beyond work</h2></div>
+  <ul class="pads">
+{{INTERESTS}}
+  </ul>
+</section>
+
+<section id="contact" class="contact" aria-labelledby="contactTitle">
+  <div class="contact-copy" data-quiet>
+    <h2 id="contactTitle">Come sit by the fire</h2>
+    <p>An engineering question, a project idea, or something worth building together. I’d like to hear it.</p>
+    <a class="button main mail" href="mailto:lucasligenza@gmail.com">lucasligenza@gmail.com</a>
+    <div class="actions">
+      <a class="button" href="https://www.linkedin.com/in/lucasligenza/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="button" href="https://github.com/lucasligenza" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="button" href="#top">Back to the pond</a>
+    </div>
+  </div>
+  <div id="fire" aria-hidden="true"></div>
+</section>
+</main>
+<script>/* POND */</script>
+</body>
+</html>

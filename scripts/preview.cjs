@@ -14,6 +14,8 @@ const files = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
   ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
+  ['/og.png', ['og.png', 'image/png']],
+  ['/media/pondputer.webp', ['media/pondputer.webp', 'image/webp']],
   ['/media/lunaros-poster.jpg', ['media/lunaros-poster.jpg', 'image/jpeg']],
   ['/media/lunaros-demo.mp4', ['media/lunaros-demo.mp4', 'video/mp4']]
 ]);

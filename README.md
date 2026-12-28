@@ -1,69 +1,47 @@
-# ASCII Galaxy
+# Lucas Ligenza's portfolio
 
-A personal portfolio by **Lucas Ligenza**, explored as a journey through an ASCII galaxy. Native scrolling carries a rocket from Earth to the Moon, Mars, a ringed world, and beyond. Each stop reveals a different part of the portfolio, with small interactive discoveries along the way.
+A pond at night, drawn in glowing pixels and ASCII. Scroll to walk a lantern-lit stone path through my experience, then follow a koi down a current of ones and zeros through my projects.
 
-**[Explore the live site →](https://lucas-ligenza-portfolio.vercel.app/)**
+**[Visit the site](https://lucas-ligenza-portfolio.vercel.app/)**
 
-![ASCII Galaxy: Lucas Ligenza’s portfolio, with an ASCII rocket, star field, and links to projects and contact.](docs/images/galaxy-preview.png)
+![The top of the site: my name in lantern-gold pixel letters on a pond, beside a moon that dissolves into ASCII characters.](docs/images/pond-preview.png)
 
-## The experience
-
-- **Scroll to fly.** Movement follows scroll position, stops when scrolling stops, and reverses along the same route.
-- **Take a direct route.** Destination links jump to About, Projects, Beyond work, or Contact.
-- **Explore the scenery.** Five interactive ASCII discoveries keep a small journal in browser storage.
-- **Choose the motion.** Ambience can be paused independently. Reduced-motion preferences turn the journey into ordinary scrolling content with static scenery.
-
-The rocket, planets, and galaxy are drawn with characters. Portfolio content and controls use HTML, so text remains selectable and navigation remains keyboard accessible.
+The look borrows from [Pondputer](https://pondputer.com), my game about building a computer in a koi pond.
 
 ## How it works
 
-Built with **JavaScript, Canvas 2D, HTML, and CSS**, with a small Node.js build pipeline and no third-party runtime dependencies.
+There are no runtime dependencies. The page is plain HTML and CSS, readable without JavaScript. One script paints the world behind it on canvas, three screen pixels to each drawn pixel.
 
-| Layer | Responsibility |
+- **The paths follow the page.** Each path is laid from the position of its stops, and laid again when the page changes shape, such as when a project's details open.
+- **The ground is baked in tiles** as you reach them. Water, shore, stones and lily pads are drawn once.
+- **Everything that moves is redrawn on one small canvas** about 30 times a second: ASCII grass and water, koi, lanterns and the campfire. It scrolls with the page, so nothing slides out of place.
+- **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The paths still follow your scrolling.
+
+## Change what it says
+
+Experience, projects and interests are in [`src/content.cjs`](src/content.cjs). Add an entry to a list and its stop appears on the path. Icons are drawn as text in [`src/icons.cjs`](src/icons.cjs), one character per pixel.
+
+| File | What it is |
 | --- | --- |
-| Journey model | Maps document scroll position to reading zones, departure, cruise, and approach. Pure functions keep the route testable independently of the browser. |
-| Navigation | Measures content, manages deep links and browser history, and keeps long sections readable within the document flow. |
-| Renderer | Draws the ASCII scenery on a fixed canvas. An independent animation clock controls ambience and pauses when the page is hidden. |
-| Discoveries | Manages interactive objects, local progress, and dialogs that restore the exact reading position when closed. |
-| Build | Generates the character artwork and assembles the HTML, styles, and scripts into a self-contained static page. |
+| `src/content.cjs` | The stops on both paths, and the interests |
+| `src/icons.cjs` | Pixel icons |
+| `src/index.html` | The page around the paths |
+| `src/style.css` | Layout, type and color |
+| `src/pond.js` | The painted world |
+| `src/name.cjs`, `src/render.cjs` | Build-time drawing of the name and the stops |
+| `scripts/build.cjs` | Assembles one self-contained page in `dist/` |
 
-Flight distance is proportional to viewport height. Reading zones expand with their content, keeping the camera at a destination until the text has been revealed. This gives the journey a consistent structure across screen sizes without nested scrolling.
+## Run it
 
-## Run locally
-
-Requires **Node.js 24** and npm.
+Requires Node.js 24.
 
 ```sh
-git clone https://github.com/lucasligenza/lucas-ligenza-portfolio.git
-cd lucas-ligenza-portfolio
-npm ci
 npm run build
 npm run preview
 ```
 
-Open [localhost:4173](http://localhost:4173). Rebuild after changing source files, then refresh the preview.
+Then open [localhost:4173](http://localhost:4173). `npm test` runs the checks on their own.
 
-| Command | Purpose |
-| --- | --- |
-| `npm test` | Run the automated checks. |
-| `npm run build` | Run checks and generate the static site in `dist/`. |
-| `npm run preview` | Serve the generated site locally. |
+## Credits
 
-## Source map
-
-```text
-src/
-  journey.html             Portfolio content
-  journey-model.js         Scroll position and flight state
-  journey-navigation.js    Navigation, history, and motion preferences
-  journey-renderer.js      Canvas scenery
-  journey-discoveries.js   Interactive discoveries
-  journey.js               Project shortcuts and content measurement
-  rocket.js                ASCII rocket artwork
-  journey*.css             Layout and visual styles
-scripts/                   Build, artwork generation, and local preview
-tests/                     Journey, navigation, and build checks
-public/                    Favicon and crawler directives
-```
-
-The tests cover forward and reverse travel, long reading zones, deep links, browser Back, pause and reduced-motion behavior, hidden-page suspension, dialog scroll restoration, and deterministic builds.
+[Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans), both under the SIL Open Font License 1.1. Their licenses are in `src/fonts/`.

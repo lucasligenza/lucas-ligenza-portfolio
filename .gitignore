@@ -6,7 +6,6 @@ dist/
 notes/
 scripts/engineering-notes.cjs
 tests/notes.test.cjs
-vercel.json
 .vercelignore
 .env
 .env.*

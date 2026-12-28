@@ -2,12 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { renderSite, renderPage } = require('../scripts/build.cjs');
+const { renderFacts, renderSite, renderPage } = require('../scripts/build.cjs');
 const { experience, projects } = require('../src/content.cjs');
 
 const { pages } = require('../src/pages.cjs');
 
-const html = renderSite(), projectPages = pages.map(renderPage), all = [html, ...projectPages];
+const html = renderSite(), projectPages = pages.map(renderPage), factsPage = renderFacts(), all = [html, factsPage, ...projectPages];
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 
 test('the build is deterministic and self-contained', () => {
@@ -45,6 +45,7 @@ test('nothing private or local is published', () => {
 test('links between pages lead somewhere', () => {
   for (const [, href] of all.join('').matchAll(/href="(\/[^"]*)"/g)) {
     const [file, id] = href.split('#'), page = pages.find(item => file === `/projects/${item.id}/`);
+    if (file === '/facts/') continue;
     if (file === '/' || page) { if (id) assert.ok(ids.includes(id), href); } else assert.ok(fs.existsSync(path.join(__dirname, '../public', file)), href);
   }
 });
@@ -60,4 +61,12 @@ test('the playable circuit follows the truth tables', () => {
     const rows = [...Array(8).keys()].map(n => solve({ inputs: [n >> 2 & 1, n >> 1 & 1, n & 1], gates: [f, g] })[1]).join('');
     assert.equal(rows, table, `${f} then ${g}`);
   }
+});
+
+test('the recruiter view is small, complete and has no script', () => {
+  const { experience, projects } = require('../src/content.cjs');
+  assert.ok(Buffer.byteLength(factsPage) < 20000);
+  assert.doesNotMatch(factsPage, /<script|\{\{/);
+  for (const item of experience) assert.ok(factsPage.includes(item.role.replaceAll('&', '&amp;')), item.role);
+  for (const item of projects) assert.ok(factsPage.includes(item.name), item.name);
 });

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucas Ligenza, the short version</title>
+<meta name="description" content="Lucas Ligenza’s experience, projects and skills on one plain page.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 800px; padding: 28px 24px 64px; color: #1d1526; background: #fff; font: 17px/1.5 system-ui, sans-serif; }
+a { color: #5b2a9d; text-underline-offset: 3px; }
+h1 { margin: 26px 0 0; font-size: 42px; line-height: 1.1; }
+h2 { margin: 40px 0 0; padding-bottom: 6px; border-bottom: 2px solid #1d1526; font-size: 23px; }
+h3 { margin: 0; font-size: 18px; }
+p, ul { margin: 6px 0 0; }
+.lead { font-size: 19px; }
+.contact { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; }
+.contact a, .back { display: inline-flex; align-items: center; min-height: 44px; }
+article { margin-top: 20px; break-inside: avoid; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; }
+time, .when { color: #5f556b; }
+ul { padding-left: 20px; }
+@media print { body { padding: 0; font-size: 11pt; } .back { display: none; } h2 { margin-top: 20px; } }
+</style>
+</head>
+<body>
+<a class="back" href="/">Back to the circuit board</a>
+<main>
+<h1>Lucas Ligenza</h1>
+<p class="lead">Associate AI Engineer at IBM. I build agentic AI with federal clients.</p>
+<p class="contact"><a href="/Lucas-Ligenza-Resume.pdf">Resume (PDF)</a><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><a href="https://www.linkedin.com/in/lucasligenza">LinkedIn</a><a href="https://github.com/lucasligenza">GitHub</a></p>
+<h2>Experience and education</h2>
+{{EXPERIENCE}}
+<h2>Projects</h2>
+{{PROJECTS}}
+<h2>Skills</h2>
+{{TOOLKIT}}
+</main>
+</body>
+</html>

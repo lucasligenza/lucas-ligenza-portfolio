@@ -6,8 +6,8 @@ const bench = (() => {
   const el = $('.gate'); if (!el) return null;
   const state = { inputs: [1, 0, 0], gates: ['AND', 'OR'] }, switches = [...el.querySelectorAll('[data-in]')], swaps = [...el.querySelectorAll('[data-gate]')], says = el.querySelector('output');
   let changed = -9, out = [0, 0];
-  function show() {
-    out = solve(state);
+  function show(heard = true) {
+    const before = out[1]; out = solve(state); if (heard) sound.lamp(out[1] && !before);
     switches.forEach((button, i) => { const on = state.inputs[i]; button.setAttribute('aria-pressed', String(Boolean(on))); button.querySelector('b').textContent = on; });
     swaps.forEach((button, i) => { button.querySelector('b').textContent = state.gates[i]; });
     says.textContent = out[1] ? 'The lamp is on.' : 'The lamp is off.';
@@ -15,7 +15,7 @@ const bench = (() => {
   }
   switches.forEach((button, i) => button.addEventListener('click', () => { state.inputs[i] = 1 - state.inputs[i]; show(); }));
   swaps.forEach((button, i) => button.addEventListener('click', () => { const names = Object.keys(GATES); state.gates[i] = names[(names.indexOf(state.gates[i]) + 1) % names.length]; show(); }));
-  show();
+  show(false);
   let at, pins, lamp;
   return {
     survey() { at = box(el); pins = [...switches, ...swaps].map(box); const spot = box(el.querySelector('.lamp')); lamp = mid(spot); return at; },

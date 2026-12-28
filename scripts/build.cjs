@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { experience, projects, toolkit } = require('../src/content.cjs');
-const { experienceStop, projectStop, toolCard, part, facts, list, escape, icon } = require('../src/render.cjs');
+const { plainJob, plainProject, plainSkills, experienceStop, projectStop, toolCard, part, facts, list, escape, icon } = require('../src/render.cjs');
 const { pages } = require('../src/pages.cjs');
 const { nameSvg } = require('../src/name.cjs');
 
@@ -29,7 +29,7 @@ const fontFaces = () => FONTS.map(([family, weight, file]) => {
 }).join('\n');
 
 const boardScript = () => {
-  const script = `{\n'use strict';\n${read('stage.js')}\n${read('motifs.js')}\n${read('play.js')}\n${read('board.js')}}`;
+  const script = `{\n'use strict';\n${read('stage.js')}\n${read('motifs.js')}\n${read('sound.js')}\n${read('play.js')}\n${read('board.js')}}`;
   new vm.Script(script, { filename: 'site.js' });
   return script;
 };
@@ -61,12 +61,21 @@ function renderPage(page) {
   return html.replaceAll('{{PLAIN}}', () => escape(page.name)).replaceAll('{{INTRO}}', () => escape(page.intro)).replaceAll('{{ID}}', () => page.id);
 }
 
+function renderFacts() {
+  const [, email] = read('index.html').match(/mailto:([^"?]+)/);
+  let html = read('facts.html').replaceAll('{{EMAIL}}', () => email);
+  for (const [marker, value] of [['{{EXPERIENCE}}', experience.map(plainJob)], ['{{PROJECTS}}', projects.map(plainProject)], ['{{TOOLKIT}}', toolkit.map(plainSkills)]]) html = insert(html, marker, value.join('\n'));
+  return html;
+}
+
 function build() {
   const html = renderSite();
   const output = path.join(root, 'dist');
   fs.rmSync(output, { recursive: true, force: true });
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, 'index.html'), html);
+  fs.mkdirSync(path.join(output, 'facts'));
+  fs.writeFileSync(path.join(output, 'facts/index.html'), renderFacts());
   for (const page of pages) {
     fs.mkdirSync(path.join(output, 'projects', page.id), { recursive: true });
     fs.writeFileSync(path.join(output, 'projects', page.id, 'index.html'), renderPage(page));
@@ -77,4 +86,4 @@ function build() {
 }
 
 if (require.main === module) build();
-module.exports = { renderSite, renderPage, build };
+module.exports = { renderFacts, renderSite, renderPage, build };

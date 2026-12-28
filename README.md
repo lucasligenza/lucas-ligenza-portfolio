@@ -17,6 +17,8 @@ There are no runtime dependencies. The page is plain HTML and CSS, readable with
 - **The circuit beside Pondputer works.** Flip its switches and swap its gates to light the lamp.
 - **Two projects have their own pages**, each with its own board.
 - **The wiring reacts.** It lights around the mouse and in rings from a click.
+- **Sound is off until you turn it on.** Chips hum as they wake, and the gates click.
+- **The recruiter view** is the same content on a plain page with no script.
 - **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The charge still follows your scrolling.
 
 ## Change what it says
@@ -32,6 +34,8 @@ Experience, projects and skills are in [`src/content.cjs`](src/content.cjs). Add
 | `src/style.css` | Layout, type and color |
 | `src/stage.js` | The pixel engine: tiles, characters, glow, motion controls |
 | `src/board.js` | The painted board |
+| `src/facts.html` | The recruiter view |
+| `src/sound.js` | Sounds, synthesized as they play |
 | `src/play.js` | The circuit beside Pondputer |
 | `src/motifs.js` | The small moving pictures beside each chip |
 | `src/name.cjs`, `src/render.cjs` | Build-time drawing of the name and the stops |

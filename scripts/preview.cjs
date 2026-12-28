@@ -16,6 +16,7 @@ const files = new Map([
   ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
   ['/og.png', ['og.png', 'image/png']],
   ['/Lucas-Ligenza-Resume.pdf', ['Lucas-Ligenza-Resume.pdf', 'application/pdf']],
+  ['/facts/', ['facts/index.html', 'text/html; charset=utf-8']],
   ['/projects/pondputer/', ['projects/pondputer/index.html', 'text/html; charset=utf-8']],
   ['/projects/kinderverse/', ['projects/kinderverse/index.html', 'text/html; charset=utf-8']],
   ['/media/pondputer-adder.mp4', ['media/pondputer-adder.mp4', 'video/mp4']],

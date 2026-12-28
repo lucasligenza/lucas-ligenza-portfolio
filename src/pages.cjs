@@ -24,7 +24,7 @@ const pages = [
     parts: [
       { show: 'book', title: 'Make reading feel like play', text: ['We were a group of Penn State students in the Nittany AI Challenge. Children land on a map of islands, pick a character and step into a story with them.', 'Fairytale Island had three characters: a princess, a dragon and a unicorn.'] },
       { show: 'story', title: 'Every story forks', text: ['Each story grew from a character, a topic, a moral and one vocabulary word. The model returned the whole tree at once as structured data: an opening, two rounds of choices and four endings. The app could then follow the child’s choices without waiting for more text.'] },
-      { show: 'demo', title: 'Try the shape of one', text: ['I wrote this short example for this page. The app’s stories forked in the same way.'], story: { text: 'Poppy the dragon finds a lantern glowing at the edge of the woods.', choices: [
+      { show: 'demo', title: 'Try the shape of one', text: ['This short example was written for this page. The app’s stories forked in the same way.'], story: { text: 'Poppy the dragon finds a lantern glowing at the edge of the woods.', choices: [
         { group: 'first', label: 'Explore the woods', text: 'The light leads to a door in an old oak tree.', choices: [
           { group: 'oak', label: 'Knock', text: 'A family of owls opens it. They had lost their lantern, and they share their supper to say thank you.' },
           { group: 'oak', label: 'Peek through the keyhole', text: 'It is dark inside. Poppy holds the lantern up, and a hundred sleepy fireflies wake and light the whole wood.' }] },

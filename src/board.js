@@ -202,12 +202,12 @@ function draw(t, dt, top) {
   flush();
   if (spark && head < total - 2) { glow(spark[0], spark[1] - top, 30, '255,240,200', 1); rect(ctx, '#ffffff', spark[0] - 3, spark[1] - 3 - top, 7, 7); }
   for (const k of sticks) {
-    const lit = head > k.at; if (lit && !k.lit) k.woke = t; k.lit = lit; k.el.classList.toggle('on', lit); if (!lit || !seen(k.y, 12)) continue;
+    const lit = head > k.at; if (lit && !k.lit) { k.woke = t; sound.tick(); } k.lit = lit; k.el.classList.toggle('on', lit); if (!lit || !seen(k.y, 12)) continue;
     const go = clamp((t - k.woke) * 3, 0, 1); for (const j of [-6, 0, 6]) { const x = mix(k.from, k.to, go); rect(ctx, '#e0a040', Math.min(k.from, x), k.y + j - top, Math.abs(x - k.from), 1); const p = mix(k.from, k.to, (t * 1.5 + j * .05 + 1) % 1); if (go === 1) rect(ctx, '#fffbe6', p - 1, k.y + j - top, 3, 1); }
     glow((k.from + k.to) / 2, k.y - top, 16, GOLD, .5);
   }
   for (const c of chips) {
-    const lit = head > c.at; if (lit && !c.lit) c.woke = t; c.lit = lit; c.el.classList.toggle('on', lit);
+    const lit = head > c.at; if (lit && !c.lit) { c.woke = t; sound.chip(chips.indexOf(c)); } c.lit = lit; c.el.classList.toggle('on', lit);
     if (!lit || !seen(c.y, c.s + 50)) continue;
     const age = t - (c.woke ?? -9), up = age < .5 ? (Math.sin(age * 60) > 0 ? 1 : .3) : 1, { x, s } = c, y = c.y - top;
     ctx.fillStyle = '#ffe7ab'; for (let i = -s + 5; i <= s - 5; i += 5) { ctx.fillRect(x - s - 5, y + i, 5, 2); ctx.fillRect(x + s + 1, y + i, 5, 2); ctx.fillRect(x + i, y - s - 5, 2, 5); ctx.fillRect(x + i, y + s + 1, 2, 5); }

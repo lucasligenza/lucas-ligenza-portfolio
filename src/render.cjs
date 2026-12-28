@@ -50,6 +50,11 @@ ${item.links ? `<p class="links">${item.links.map(external).join('')}</p>` : ''}
 
 const toolCard = group => `<li class="card tool"><h3>${escape(group.name)}</h3>${list(group.items, 'kit')}</li>`;
 
+// The recruiter view: the same content with nothing around it.
+const plainJob = item => `<article><div class="top"><h3>${escape(item.place)}</h3><span class="when">${item.from ? `${time(item.from)} to ${time(item.to)}` : time(item.to)}</span></div><p>${escape(item.role)}</p>${item.text.length || item.points ? `<ul>${[...item.text, ...(item.points || [])].map(line => `<li>${escape(line)}</li>`).join('')}</ul>` : ''}</article>`;
+const plainProject = item => `<article><div class="top"><h3>${escape(item.name)}</h3><span class="when">${escape(item.kind)}</span></div>${paragraphs(item.text)}${item.more ? list(item.more, 'points') : ''}${item.links ? `<p class="contact">${item.links.map(external).join('')}</p>` : ''}</article>`;
+const plainSkills = group => `<p><strong>${escape(group.name)}:</strong> ${escape(group.items.join(', '))}</p>`;
+
 // A project page: a logo chip, then a chip for each part of the story.
 const part = (item, i) => `<li class="stop" id="part-${i + 1}" data-show="${item.show}">
 <div class="mark-spot"></div>
@@ -59,4 +64,4 @@ const part = (item, i) => `<li class="stop" id="part-${i + 1}" data-show="${item
 const tale = node => `<div class="tale"><p>${escape(node.text)}</p>${(node.choices || []).map(choice => `<details name="${choice.group}"><summary>${escape(choice.label)}</summary>${tale(choice)}</details>`).join('')}</div>`;
 const facts = items => `<dl class="facts">${items.map(([n, label]) => `<div><dt>${escape(label)}</dt><dd>${escape(n)}</dd></div>`).join('')}</dl>`;
 
-module.exports = { part, facts, external, list, escape, toolCard, icon, experienceStop, projectStop };
+module.exports = { plainJob, plainProject, plainSkills, part, facts, external, list, escape, toolCard, icon, experienceStop, projectStop };

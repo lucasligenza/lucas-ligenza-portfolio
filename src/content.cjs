@@ -62,8 +62,8 @@ const projects = [
     tags: ['React', 'Flask', 'Generative AI']
   },
   {
-    id: 'portfolio', icon: 'koi', name: 'This portfolio', kind: 'You are here',
-    text: ['A pond drawn in pixels and ASCII, with no libraries. The page you are reading is plain HTML; the water, koi, grass and fire are painted behind it.'],
+    id: 'portfolio', icon: 'monogram', name: 'This portfolio', kind: 'You are here',
+    text: ['A circuit board drawn in pixels and ASCII, with no libraries. The page you are reading is plain HTML; the traces, chips and charge are painted behind it.'],
     tags: ['JavaScript', 'Canvas', 'CSS', 'Node.js'],
     links: [github('lucas-ligenza-portfolio')]
   }

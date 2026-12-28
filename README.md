@@ -1,23 +1,23 @@
 # Lucas Ligenza's portfolio
 
-A pond at night, drawn in glowing pixels and ASCII. A koi leads the way down a current of ones and zeros, from the moon's reflection, past where I've worked and what I've built, to a campfire on the far shore.
+A circuit board, drawn in glowing pixels and ASCII. A charge leaves the processor and runs down gold traces, waking a chip for everywhere I've worked and everything I've built, until it lights a sign at the end.
 
 **[Visit the site](https://lucas-ligenza-portfolio.vercel.app/)**
 
-![The top of the site: my name in pixel letters on dark water, beside a moon made of ASCII characters and a koi setting off down a current.](docs/images/pond-preview.png)
+![The top of the site: my name in pixel letters on dark water, beside a processor full of ones and zeros, on a purple circuit board.](docs/images/preview.png)
 
 ## How it works
 
 There are no runtime dependencies. The page is plain HTML and CSS, readable without JavaScript. One script paints the world behind it on canvas, three screen pixels to each drawn pixel.
 
-- **The current follows the page.** It is laid from the position of the stops, and laid again when the page changes shape.
-- **The ground is baked in tiles** as you reach them. Water, banks, pools and lily pads are drawn once.
-- **Everything that moves is redrawn on one small canvas** about 30 times a second: ASCII grass and water, the moon, koi, ripples and the campfire. It scrolls with the page, so nothing slides out of place.
-- **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The koi still follows your scrolling.
+- **The traces follow the page.** They are laid from the position of the stops, and laid again when the page changes shape.
+- **The board is baked in tiles** as you reach them. Wiring, parts and unlit chips are drawn once.
+- **Everything that moves is redrawn on one small canvas** about 30 times a second: the charge, the bits beside it, lit chips and the sign. It scrolls with the page, so nothing slides out of place.
+- **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The charge still follows your scrolling.
 
 ## Change what it says
 
-Experience and projects are in [`src/content.cjs`](src/content.cjs). Add an entry to a list and its stop appears on the current. Logos are drawn as text in [`src/icons.cjs`](src/icons.cjs), one character per pixel.
+Experience and projects are in [`src/content.cjs`](src/content.cjs). Add an entry to a list and its chip appears on the board. Logos are drawn as text in [`src/icons.cjs`](src/icons.cjs), one character per pixel.
 
 | File | What it is |
 | --- | --- |
@@ -25,7 +25,7 @@ Experience and projects are in [`src/content.cjs`](src/content.cjs). Add an entr
 | `src/icons.cjs` | Pixel logos |
 | `src/index.html` | The page around the stops |
 | `src/style.css` | Layout, type and color |
-| `src/pond.js` | The painted world |
+| `src/board.js` | The painted board |
 | `src/name.cjs`, `src/render.cjs` | Build-time drawing of the name and the stops |
 | `scripts/build.cjs` | Assembles one self-contained page in `dist/` |
 

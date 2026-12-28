@@ -11,10 +11,10 @@ const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 test('the build is deterministic and self-contained', () => {
   assert.equal(html, renderSite());
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+rel="stylesheet"|@import/);
-  assert.doesNotMatch(html, /\{\{[A-Z]+\}\}|\/\* (?:STYLES|POND) \*\//);
+  assert.doesNotMatch(html, /\{\{[A-Z]+\}\}|\/\* (?:STYLES|BOARD) \*\//);
 });
 
-test('every stop on both paths is in the page', () => {
+test('every stop is in the page', () => {
   for (const item of experience) assert.ok(ids.includes(`stop-${item.id}`), item.id);
   for (const item of projects) assert.ok(ids.includes(`project-${item.id}`), item.id);
 });

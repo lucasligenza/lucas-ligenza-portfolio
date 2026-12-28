@@ -28,15 +28,15 @@ const fontFaces = () => FONTS.map(([family, weight, file]) => {
 }).join('\n');
 
 function renderSite() {
-  const script = read('pond.js');
-  new vm.Script(script, { filename: 'pond.js' });
+  const script = read('board.js');
+  new vm.Script(script, { filename: 'board.js' });
   let html = read('index.html');
   for (const [marker, value] of [
     ['/* STYLES */', `${fontFaces()}\n${read('style.css')}`],
     ['{{NAME}}', nameSvg()],
     ['{{EXPERIENCE}}', experience.map(experienceStop).join('\n')],
     ['{{PROJECTS}}', projects.map(projectStop).join('\n')],
-    ['/* POND */', script]
+    ['/* BOARD */', script]
   ]) html = insert(html, marker, value);
   return html;
 }

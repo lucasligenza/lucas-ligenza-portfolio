@@ -45,7 +45,7 @@ const experience = [
 
 const projects = [
   {
-    id: 'pondputer', logo: '/media/pondputer-logo.png', name: 'Pondputer', kind: 'Game', status: 'live',
+    id: 'pondputer', play: true, logo: '/media/pondputer-logo.png', name: 'Pondputer', kind: 'Game', status: 'live',
     text: ['A quiet night-time koi pond where you build a computer from a single logic gate. Koi are the electricity: a channel with koi in it is a 1, an empty one is a 0.'],
     image: { src: '/media/pondputer.webp', width: 820, height: 466, alt: 'A full adder in Pondputer: stones joined by water channels, with koi carrying the signal.' },
     more: [
@@ -54,12 +54,13 @@ const projects = [
       'All in-game art and audio is generated in code. Over 500 unit tests and a browser test run on every change.'
     ],
     tags: ['TypeScript', 'Phaser', 'Vite', 'Playwright'],
-    links: [{ label: 'Play Pondputer', href: 'https://pondputer.com' }]
+    links: [{ label: 'Play Pondputer', href: 'https://pondputer.com' }, { label: 'How I built it', href: '/projects/pondputer/' }]
   },
   {
     id: 'kinderverse', icon: 'kinderverse', name: 'Kinderverse', kind: 'Team prototype, 2023–2024',
     text: ['Choose-your-own-adventure stories for young children, written and illustrated by AI. Our team pitched it to industry experts and won a $2,500 prize from Nittany AI.'],
-    tags: ['React', 'Flask', 'Generative AI']
+    tags: ['React Native', 'Flask', 'Generative AI'],
+    links: [{ label: 'How it worked', href: '/projects/kinderverse/' }]
   },
   {
     id: 'portfolio', icon: 'monogram', name: 'This portfolio', kind: 'You are here',

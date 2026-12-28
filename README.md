@@ -14,6 +14,8 @@ There are no runtime dependencies. The page is plain HTML and CSS, readable with
 - **The board is baked in tiles** as you reach them. Wiring, parts and unlit chips are drawn once.
 - **Everything that moves is redrawn on one small canvas** about 30 times a second: the charge, the bits beside it, lit chips and the sign. It scrolls with the page, so nothing slides out of place.
 - **The hardware beside each chip is about the work**: agents passing messages at IBM, registers flipping at Broadcom, logic gates for Pondputer. It wakes with its chip.
+- **The circuit beside Pondputer works.** Flip its switches and swap its gates to light the lamp.
+- **Two projects have their own pages**, each with its own board.
 - **The wiring reacts.** It lights around the mouse and in rings from a click.
 - **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The charge still follows your scrolling.
 
@@ -25,13 +27,17 @@ Experience, projects and skills are in [`src/content.cjs`](src/content.cjs). Add
 | --- | --- |
 | `src/content.cjs` | Every stop, and the skills |
 | `src/icons.cjs` | Pixel logos |
-| `src/index.html` | The page around the stops |
+| `src/pages.cjs` | The project pages |
+| `src/index.html`, `src/page.html` | The pages around the stops |
 | `src/style.css` | Layout, type and color |
 | `src/stage.js` | The pixel engine: tiles, characters, glow, motion controls |
 | `src/board.js` | The painted board |
+| `src/play.js` | The circuit beside Pondputer |
 | `src/motifs.js` | The small moving pictures beside each chip |
 | `src/name.cjs`, `src/render.cjs` | Build-time drawing of the name and the stops |
-| `scripts/build.cjs` | Assembles one self-contained page in `dist/` |
+| `scripts/build.cjs` | Assembles the pages in `dist/` |
+
+The resume is `public/Lucas-Ligenza-Resume.pdf`. It is a public copy with no phone number, so check a new version for private details before replacing it.
 
 ## Run it
 

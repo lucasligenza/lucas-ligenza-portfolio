@@ -91,6 +91,43 @@ img.icon { width: 132px; image-rendering: auto; }
 /* Gold contacts along the bottom, like a memory stick. */
 .tool::after { content: ''; position: absolute; left: 24px; right: 24px; bottom: -18px; height: 15px; background: repeating-linear-gradient(90deg, #b98a3e 0 12px, transparent 12px 18px); }
 .tool { position: relative; }
+/* The playable circuit. Its panel, wires and lamp are painted behind these buttons. */
+.gate { display: none; position: relative; width: 456px; max-width: 100%; height: 264px; }
+.live .gate { display: block; }
+.gate p { position: absolute; left: 16px; right: 16px; top: 9px; color: var(--soft); font-size: 16px; }
+.gate button { position: absolute; translate: 0 -50%; min-width: 60px; min-height: 45px; padding: 0 9px; color: var(--soft); background: #1b1430; border: 3px solid #5a3f7c; font: 600 20px var(--pixel); cursor: pointer; }
+.gate button:hover { color: var(--ivory); border-color: var(--gold); }
+.gate button[aria-pressed=true] { color: var(--void); background: var(--gold); border-color: #ffe7ab; }
+.gate [data-in] { left: 15px; }
+.gate [data-in='0'] { top: 30%; } .gate [data-in='1'] { top: 57%; } .gate [data-in='2'] { top: 84%; }
+.gate [data-gate] { min-width: 81px; color: var(--ivory); border-color: #a87a35; }
+.gate [data-gate='0'] { left: 31%; top: 43%; } .gate [data-gate='1'] { left: 60%; top: 66%; }
+.lamp { position: absolute; right: 21px; top: 66%; width: 48px; height: 48px; translate: 0 -50%; }
+.playable { grid-template-rows: auto auto; row-gap: 48px; }
+.playable .card { grid-row: 1 / 3 !important; }
+.playable .mark-spot { align-self: end; }
+.playable .gate { grid-area: 2 / 1; justify-self: center; align-self: start; }
+
+/* Project pages */
+.title { font-size: clamp(56px, 7vw, 92px); font-weight: 600; line-height: 1; color: var(--ivory); margin-top: 8px; }
+.project .intro { margin-top: 18px; font-size: 20px; }
+.core { position: absolute; left: 74%; top: 50%; translate: -50% -50%; display: grid; place-items: center; }
+.hero.project { position: relative; }
+.project .hero-copy { width: min(580px, 52vw); }
+.project .intro { max-width: 480px; }
+.core .icon { width: 180px; }
+.facts { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 26px 0 0; }
+.facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.facts dd { margin: 0; font-size: 31px; font-weight: 600; line-height: 1; /* The pixel 5 reads as an S. */ color: var(--gold); }
+.facts dt { margin-top: 5px; font-size: 15px; color: var(--soft); }
+.card h2 { font-size: 31px; }
+.card h2 + p { margin-top: 10px; }
+.card video { display: block; width: 100%; height: auto; margin-top: 16px; background: var(--void); }
+.tale { margin-top: 12px; }
+.tale details { margin-top: 10px; padding-left: 14px; border-left: 3px solid #5d4430; }
+.tale summary { min-height: 44px; display: flex; align-items: center; width: fit-content; padding: 0 14px; font: 600 18px var(--pixel); color: var(--ivory); background: rgba(255, 194, 92, .09); border: 2px solid #a87a35; cursor: pointer; list-style: none; }
+.tale summary::-webkit-details-marker { display: none; }
+.tale details[open] > summary { background: var(--gold); color: var(--void); }
 .contact { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 720px; padding: 80px 0 130px; }
 .mail { font: 600 18px 'IBM Plex Sans', system-ui, sans-serif; }
 .contact p { margin: 16px 0 28px; max-width: 32em; font-size: 18px; }
@@ -105,6 +142,16 @@ img.icon { width: 132px; image-rendering: auto; }
   .tools { grid-template-columns: minmax(0, 1fr); gap: 52px; }
   .stop { display: block; min-height: 0; }
   .stop + .stop { margin-top: 64px; }
+  .hero.project { padding-top: 350px; }
+  .project .hero-copy { width: min(560px, 100%); }
+  .title { font-size: clamp(36px, 12.4vw, 72px); }
+  .core { left: 50%; top: 190px; }
+  .core .icon { width: 96px; }
+  .gate { margin-top: 26px; }
+  .gate p { font-size: 14px; top: 11px; }
+  .gate [data-gate] { min-width: 72px; padding: 0 5px; }
+  .gate [data-gate='0'] { left: 28%; } .gate [data-gate='1'] { left: 54%; }
+  .lamp { right: 10px; }
   .stop .mark-spot { justify-self: start; width: 150px; height: 150px; margin: 0 0 22px 8px; }
   .icon { width: calc(var(--w) * 2px); }
   img.icon { width: 80px; }
@@ -126,5 +173,5 @@ img.icon { width: 132px; image-rendering: auto; }
   #sign { height: 260px; margin-top: 30px; }
   .mail { padding: 0 14px; }
 }
-@media (max-width: 372px) { .bar { font-size: 15px; } .bar .mark { display: none; } .bar nav { margin: 0 auto 0 0; } .bar a, .bar button { padding: 0 8px; } }
+@media (max-width: 372px) { .gate button { min-width: 51px; padding: 0 4px; } .gate [data-gate] { min-width: 57px; } .gate [data-gate='1'] { left: 53%; } .lamp { right: 6px; width: 42px; } .bar { font-size: 15px; } .bar .mark { display: none; } .bar nav { margin: 0 auto 0 0; } .bar a, .bar button { padding: 0 8px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

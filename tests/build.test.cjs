@@ -2,10 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { renderSite } = require('../scripts/build.cjs');
+const { renderSite, renderPage } = require('../scripts/build.cjs');
 const { experience, projects } = require('../src/content.cjs');
 
-const html = renderSite();
+const { pages } = require('../src/pages.cjs');
+
+const html = renderSite(), projectPages = pages.map(renderPage), all = [html, ...projectPages];
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 
 test('the build is deterministic and self-contained', () => {
@@ -31,11 +33,31 @@ test('links shared from the first version of the site still land', () => {
 });
 
 test('media used by the page exists', () => {
-  for (const [, file] of html.matchAll(/(?:src|poster)="(\/media\/[^"]+)"/g)) {
+  for (const [, file] of all.join('').matchAll(/(?:src|poster)="(\/media\/[^"]+)"/g)) {
     assert.ok(fs.existsSync(path.join(__dirname, '../public', file)), file);
   }
 });
 
 test('nothing private or local is published', () => {
-  assert.doesNotMatch(html, /localhost|127\.0\.0\.1|C:\\Users\\|TODO|GPA|\(\d{3}\) ?\d{3}/);
+  for (const page of all) assert.doesNotMatch(page, /localhost|127\.0\.0\.1|C:\\Users\\|TODO|GPA|\(\d{3}\) ?\d{3}/);
+});
+
+test('links between pages lead somewhere', () => {
+  for (const [, href] of all.join('').matchAll(/href="(\/[^"]*)"/g)) {
+    const [file, id] = href.split('#'), page = pages.find(item => file === `/projects/${item.id}/`);
+    if (file === '/' || page) { if (id) assert.ok(ids.includes(id), href); } else assert.ok(fs.existsSync(path.join(__dirname, '../public', file)), href);
+  }
+});
+
+test('project pages are complete', () => {
+  for (const page of projectPages) assert.doesNotMatch(page, /\{\{[A-Z]+\}\}|\/\* (?:STYLES|SCRIPT) \*\//);
+});
+
+test('the playable circuit follows the truth tables', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/play.js'), 'utf8').split('const bench')[0];
+  const solve = new Function(`${source}; return solve;`)();
+  for (const [f, g, table] of [['AND', 'OR', '01010111'], ['XOR', 'NAND', '11101011'], ['OR', 'AND', '00010101']]) {
+    const rows = [...Array(8).keys()].map(n => solve({ inputs: [n >> 2 & 1, n >> 1 & 1, n & 1], gates: [f, g] })[1]).join('');
+    assert.equal(rows, table, `${f} then ${g}`);
+  }
 });

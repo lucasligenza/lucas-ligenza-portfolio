@@ -11,5 +11,8 @@
     "prebuild": "npm test",
     "build": "node scripts/build.cjs",
     "preview": "node scripts/preview.cjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0"
   }
 }

@@ -70,6 +70,7 @@ function disc(g, x, y, r, c) {
 
 /* ---------------------------------------------------------------- where things are, in drawn pixels from the top left of the page */
 let W = 0, H = 0, narrow = false, originX = 0, tiles = [], quiet = [];
+let redraw = () => {}; // Asks for one more frame, even while motion is paused.
 let pointer = null, taps = []; // The mouse, and recent clicks or touches.
 const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - originX) / PX, y: (r.top + scrollY) / PX, w: r.width / PX, h: r.height / PX }; };
 const mid = b => ({ x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2) });
@@ -133,6 +134,7 @@ function play(scene) {
     draw(dt);
   }
   function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(tick); } }
+  redraw = schedule;
 
   /* ---------------------------------------------------------------- page controls */
   function setPaused(value) {
@@ -145,8 +147,9 @@ function play(scene) {
   motionButton.addEventListener('click', () => setPaused(!paused));
   calm.addEventListener('change', () => setPaused(calm.matches));
 
-  const links = [...document.querySelectorAll('.bar nav a')], sections = links.map(link => $(link.hash));
+  const links = [...document.querySelectorAll('.bar nav a')], sections = links.map(link => $(link.hash)).filter(Boolean);
   function markSection() {
+    if (!sections.length) return;
     let here = -1;
     sections.forEach((section, i) => { if (section.getBoundingClientRect().top < innerHeight * .4) here = i; });
     if (scrollY + innerHeight > document.documentElement.scrollHeight - 80) here = sections.length - 1;

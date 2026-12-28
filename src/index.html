@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#1b0e2e">
 <title>Lucas Ligenza, Associate AI Engineer</title>
 <meta name="description" content="Lucas Ligenza is an Associate AI Engineer at IBM. Follow the charge through his experience and projects on a circuit board of ones and zeros.">
@@ -28,6 +28,7 @@
     <a class="wide" href="#toolkit">Skills</a>
     <a href="#contact">Contact</a>
   </nav>
+  <button id="sound" type="button" aria-pressed="false" aria-label="Sound" title="Turn sound on"></button>
   <button id="motion" type="button" aria-pressed="false">Pause</button>
 </header>
 
@@ -40,9 +41,10 @@
       <p class="intro">I build agentic AI with federal clients. I also made Pondputer, a game where you build a computer in a koi pond.</p>
       <div class="actions">
         <a class="button main" href="#experience">See my experience</a>
-        <a class="button" href="#projects">Projects</a>
+        <a class="button" href="/Lucas-Ligenza-Resume.pdf" target="_blank" rel="noopener">Resume</a>
         <a class="button" href="https://github.com/lucasligenza" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
+      <p class="quick"><a href="/facts/">In a hurry? Recruiter view</a> <button type="button" data-terminal>Ask a question</button></p>
     </div>
   </div>
 </section>
@@ -83,12 +85,19 @@
     <div class="actions">
       <a class="button" href="https://www.linkedin.com/in/lucasligenza/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a class="button" href="https://github.com/lucasligenza" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="button" href="/Lucas-Ligenza-Resume.pdf" target="_blank" rel="noopener">Resume</a>
       <a class="button" href="#top">Back to the top</a>
     </div>
   </div>
   <div id="sign" aria-hidden="true"></div>
 </section>
 </main>
+<button id="terminal-open" type="button" aria-expanded="false" aria-controls="terminal" aria-label="Terminal: ask about Lucas or type a command" title="Open the terminal (press /)">&gt;_</button>
+<section id="terminal" aria-label="Terminal" hidden>
+  <header><b>ask.lucas</b><button id="terminal-close" type="button" aria-label="Close the terminal">Close</button></header>
+  <div id="terminal-log" role="log" tabindex="0" aria-label="Terminal output"></div>
+  <form><label for="terminal-line">&gt;</label><input id="terminal-line" name="line" maxlength="300" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="What has Lucas built?" aria-label="Question or command"></form>
+</section>
 <script>/* SCRIPT */</script>
 </body>
 </html>

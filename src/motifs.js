@@ -168,6 +168,25 @@ const MOTIFS = {
     for (let i = 0; i < 7; i++) { const a = i % 2 ? w * .54 : 8, b = i % 2 ? 12 : w * .66, yy = 36 + i * 17; dot(g, p.mid, a, yy, w * .32, 11); dot(g, p.back, a + 1, yy + 1, Math.round(w * .32) - 2, 9); dot(g, p.low, a + 3, yy + 3, w * .2, 1); dot(g, p.low, a + 3, yy + 6, w * .14, 1); dot(g, p.hi, b, yy + 2, 6); line(g, p.low, w / 2, yy, w / 2, yy + 17); }
     g.restore();
   },
+  // Days of public commits, newest at the bottom right. Filled in by github.js.
+  commits(g, p, w, h, t) {
+    const S = Math.floor((h - 4) / 7), cols = 7, left = Math.round((w - cols * S) / 2), top = Math.round((h - 7 * S) / 2), wave = (t * 6) % (cols + 14);
+    for (let x = 0; x < cols; x++) for (let y = 0; y < 7; y++) {
+      const ago = (cols - 1 - x) * 7 + 6 - y, n = commits?.[ago] || 0, near = Math.abs(x + y * .4 - wave) < 1;
+      dot(g, n > 5 || (n && near) ? p.hi : n ? p.mid : p.low, left + x * S, top + y * S, S - 1);
+    }
+    if (commits?.[0] && t % 1.4 < .7) dot(g, '#fffbe6', left + (cols - 1) * S, top + 6 * S, S - 1);
+  },
+  // A path feeling its way around stones to the far side.
+  route(g, p, w, h, t) {
+    const S = 5, cols = Math.floor((w - 4) / S), rows = Math.floor((h - 4) / S), round = Math.floor(t / 7), key = (x, y) => y * cols + x, stone = (x, y) => x > 1 && x < cols - 2 && hash(Math.floor(x / 2), Math.floor(y / 2) + round * 9, 31) > .66;
+    const goal = [cols - 1, 1 + Math.floor(hash(round, 2, 32) * (rows - 2))], from = [0, 1 + Math.floor(hash(round, 1, 32) * (rows - 2))], came = new Map([[key(...from), null]]), order = [from]; let found = false;
+    for (let i = 0; i < order.length && !found; i++) for (const [dx, dy] of [[1, 0], [0, 1], [0, -1], [-1, 0]]) { const x = order[i][0] + dx, y = order[i][1] + dy; if (x < 0 || y < 0 || x >= cols || y >= rows || stone(x, y) || came.has(key(x, y))) continue; came.set(key(x, y), order[i]); order.push([x, y]); if (x === goal[0] && y === goal[1]) { found = true; break; } }
+    const k = t % 7, eye = k / 3 * order.length; order.slice(0, eye).forEach(([x, y]) => dot(g, p.low, 3 + x * S, 3 + y * S, 2));
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (stone(x, y)) dot(g, p.mid, 2 + x * S, 2 + y * S, S - 1);
+    if (found && k > 3) { const way = []; for (let at = goal; at; at = came.get(key(...at))) way.unshift(at); way.slice(0, (k - 3) * 18).forEach(([x, y], i, all) => { if (i) line(g, p.hi, 4 + all[i - 1][0] * S, 4 + all[i - 1][1] * S, 4 + x * S, 4 + y * S); }); }
+    for (const [x, y] of [from, goal]) node(g, p.alt, 4 + x * S, 4 + y * S, 2);
+  },
   // A brush going over pixels.
   pixels(g, p, w, h, t) {
     const cols = Math.floor((w - 6) / 5), rows = Math.floor((h - 6) / 5), n = cols * rows, k = Math.floor(t * 14) % (n * 2);

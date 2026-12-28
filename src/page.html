@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b0e2e">
+<title>{{PLAIN}}, by Lucas Ligenza</title>
+<meta name="description" content="{{INTRO}}">
+<meta property="og:title" content="{{PLAIN}}, by Lucas Ligenza">
+<meta property="og:description" content="{{INTRO}}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://lucas-ligenza-portfolio.vercel.app/projects/{{ID}}/">
+<meta property="og:image" content="https://lucas-ligenza-portfolio.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>/* STYLES */</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div id="ground" aria-hidden="true"></div>
+<canvas id="life" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="mark" href="/" aria-label="Lucas Ligenza, home">LL</a>
+  <nav aria-label="Site">
+    <a href="/#experience">Experience</a>
+    <a href="/#projects">Projects</a>
+    <a class="wide" href="/#toolkit">Skills</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+  <button id="sound" type="button" aria-pressed="false" aria-label="Sound" title="Turn sound on"></button>
+  <button id="motion" type="button" aria-pressed="false">Pause</button>
+</header>
+
+<main>
+<section id="top" class="hero project" aria-labelledby="title">
+  <div class="hero-copy" data-quiet>
+    <p class="when">{{KIND}}</p>
+    <h1 id="title" class="title">{{PLAIN}}</h1>
+    <p class="intro">{{INTRO}}</p>
+    {{FACTS}}
+    {{TAGS}}
+    <div class="actions">{{LINKS}}<a class="button" href="/#project-{{ID}}">Back to the board</a></div>
+  </div>
+  <div class="core">{{LOGO}}</div>
+</section>
+
+<section id="story" class="trail" aria-label="How it was built">
+  <ol class="stops">
+{{PARTS}}
+  </ol>
+</section>
+
+<section id="next" class="contact" aria-labelledby="nextTitle">
+  <div class="contact-copy" data-quiet>
+    <h2 id="nextTitle">{{NEXT}}</h2>
+    <div class="actions">{{NEXTLINKS}}</div>
+  </div>
+  <div id="sign" data-text="{{SIGN}}" aria-hidden="true"></div>
+</section>
+</main>
+<button id="terminal-open" type="button" aria-expanded="false" aria-controls="terminal" aria-label="Terminal: ask about Lucas or type a command" title="Open the terminal (press /)">&gt;_</button>
+<section id="terminal" aria-label="Terminal" hidden>
+  <header><b>ask.lucas</b><button id="terminal-close" type="button" aria-label="Close the terminal">Close</button></header>
+  <div id="terminal-log" role="log" tabindex="0" aria-label="Terminal output"></div>
+  <form><label for="terminal-line">&gt;</label><input id="terminal-line" name="line" maxlength="300" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="What has Lucas built?" aria-label="Question or command"></form>
+</section>
+<script>/* SCRIPT */</script>
+</body>
+</html>

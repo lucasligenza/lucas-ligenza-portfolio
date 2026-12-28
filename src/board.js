@@ -2,7 +2,7 @@
 // chip at every stop. Beside each chip is a little hardware about the work itself.
 const GOLD = '255,196,92', HOT = '255,120,205';
 const BOARD = ['#150a24', '#1b0e2e', '#221239'].map(c => pack(rgb(c)));
-let cpu, chips = [], bus = [], keys = [], total = 1, head = 0, wires = [], parts = [], panel, words, LINES, sticks = [], extras = [];
+let cpu, chips = [], bus = [], keys = [], total = 1, head = 0, wires = [], parts = [], panel, words, LINES, sticks = [], extras = [], core, gate = null;
 const LIVE = { hi: '#ffe7ab', mid: '#c98f38', low: '#5a3f7c', alt: '#ff9ad6', back: '#0c0815' }, IDLE = { hi: '#4a3868', mid: '#3a2b54', low: '#281c3d', alt: '#4a3868', back: '#0c0815' };
 
 // A route is corner points; corners are cut at 45 degrees, as on a real board.
@@ -25,11 +25,13 @@ function raster(points, cut = 9) {
 
 function survey() {
   const hero = box($('#top')); LINES = narrow ? 3 : 5;
-  const nameTop = box($('.name')).y, S = narrow ? clamp((nameTop - 52) / 2, 14, 34) : Math.min(58, W * .13);
+  const nameTop = box($('.name, .title')).y, S = narrow ? clamp((nameTop - 52) / 2, 14, 34) : Math.min(58, W * .13);
   cpu = { x: Math.round(W * (narrow ? .5 : .76)), y: Math.round(narrow ? 31 + S : hero.h * .47), s: Math.round(S) };
-  chips = $$('.stop').map(el => ({ el, ...mid(box(el.querySelector('.mark-spot'))), s: narrow ? 22 : 34, card: box(el.querySelector('.card')) }));
+  core = $('.core'); if (core) cpu = { ...mid(box(core)), s: narrow ? 34 : 58 }; // A project page has its logo in the middle.
+  chips = $$('.stop').map(el => ({ el, ...mid(box(el.querySelector('.mark-spot'))), show: el.dataset.show, s: el.dataset.show ? (narrow ? 26 : 40) : narrow ? 22 : 34, card: box(el.querySelector('.card')) }));
   sticks = $$('.tool').map(el => { const b = box(el); return { el, ...mid(b), b }; });
-  const kit = box($('#toolkit')), lane = Math.round(narrow ? 11 : W / 2);
+  gate = bench ? { ...bench.survey(), c: chips.find(c => c.el.contains($('.gate'))) } : null;
+  const kit = $('#toolkit') && box($('#toolkit')), lane = Math.round(narrow ? 11 : W / 2);
   const end = mid(box($('#sign')));
   panel = { x: end.x, y: end.y, cols: narrow ? 33 : 44, rows: 15 };
   // The bus: down the gutter on a phone, back and forth between chips on a desktop.
@@ -41,8 +43,9 @@ function survey() {
     if (narrow) { over(gut, cpu.y + cpu.s + 11); over(panel.x, panel.y - 36); }
     else {
       let y = cpu.y + cpu.s;
-      for (const c of chips) { const top = Math.min(c.y - c.s, c.card.y); over(c.x, Math.max((y + top) / 2, top - 13)); y = Math.max(c.y + c.s, c.card.y + c.card.h); } // Across between two stops, clear of both cards.
-      over(lane, kit.y - 30); over(panel.x, panel.y - 62);
+      for (const c of chips) { const top = Math.min(c.y - c.s, c.card.y); over(c.x, Math.max((y + top) / 2, top - 13)); y = Math.max(c.y + c.s, c.card.y + c.card.h, gate?.c === c ? gate.y + gate.h : 0); } // Across between two stops, clear of both cards.
+      if (kit) over(lane, kit.y - 30);
+      over(panel.x, panel.y - 62);
     }
     route.push([panel.x + o, panel.y - 27]);
     bus.push(raster(route));
@@ -76,7 +79,7 @@ function survey() {
   // Words for the light panel, drawn once with the page's own pixel face.
   const c = document.createElement('canvas'); c.width = 400; c.height = 15;
   const g = c.getContext('2d', { willReadFrequently: true }); g.font = "600 15px 'Pixelify Sans'"; g.fillStyle = '#fff'; g.textBaseline = 'middle';
-  const text = 'LET’S BUILD SOMETHING'; g.fillText(text, 0, 8);
+  const text = $('#sign').dataset.text || 'LET’S BUILD SOMETHING'; g.fillText(text, 0, 8);
   words = { data: g.getImageData(0, 0, 400, 15).data, w: Math.ceil(g.measureText(text).width) + 14 };
 }
 
@@ -120,6 +123,7 @@ function fixtures(g, a, b) {
   for (const c of chips) if (c.y + c.s + 20 > a && c.y - c.s - 20 < b) {
     if (narrow) rect(g, '#6b4a20', 12, c.y - 1, c.x - c.s - 14, 3);
     chip(g, c);
+    if (c.show) { const r = c.s - 6; g.save(); g.translate(c.x - r, c.y - r); MOTIFS[c.show](g, IDLE, r * 2, r * 2, 2.2); g.restore(); }
   }
   for (const m of extras) if (m.y + m.h + 12 > a && m.y - 12 < b) {
     const { x, y, w, h, c, dir } = m;
@@ -165,6 +169,7 @@ function draw(t, dt, top) {
   if (seen(cpu.y, cpu.s + 60)) {
     const r = cpu.s - 12;
     for (let y = -r; y <= r - 4; y += 6) for (let x = -r; x <= r - 2; x += 4) {
+      if (core && Math.max(Math.abs(x + 1), Math.abs(y + 2)) < (narrow ? 17 : 34)) continue;
       const n = noise(x / 13 + t * .5, y / 13 - t * .35, 95), d = Math.hypot(x, y) / r, wave = Math.max(0, 1 - Math.abs(d - (t * .55 % 1.7)) * 4), v = clamp(n * .75 + wave * .7, 0, 1);
       put(hash(x + 99, y + 99, Math.floor(t * 1.4 + hash(x, y, 3) * 9)) > .5 ? '1' : '0', cpu.x + x, cpu.y + y - top, 120 + v * 150, 50 + v * 185, 130 + v * 40, 70 + v * 185);
     }
@@ -197,18 +202,19 @@ function draw(t, dt, top) {
   flush();
   if (spark && head < total - 2) { glow(spark[0], spark[1] - top, 30, '255,240,200', 1); rect(ctx, '#ffffff', spark[0] - 3, spark[1] - 3 - top, 7, 7); }
   for (const k of sticks) {
-    const lit = head > k.at; if (lit && !k.lit) k.woke = t; k.lit = lit; k.el.classList.toggle('on', lit); if (!lit || !seen(k.y, 12)) continue;
+    const lit = head > k.at; if (lit && !k.lit) { k.woke = t; sound.tick(); } k.lit = lit; k.el.classList.toggle('on', lit); if (!lit || !seen(k.y, 12)) continue;
     const go = clamp((t - k.woke) * 3, 0, 1); for (const j of [-6, 0, 6]) { const x = mix(k.from, k.to, go); rect(ctx, '#e0a040', Math.min(k.from, x), k.y + j - top, Math.abs(x - k.from), 1); const p = mix(k.from, k.to, (t * 1.5 + j * .05 + 1) % 1); if (go === 1) rect(ctx, '#fffbe6', p - 1, k.y + j - top, 3, 1); }
     glow((k.from + k.to) / 2, k.y - top, 16, GOLD, .5);
   }
   for (const c of chips) {
-    const lit = head > c.at; if (lit && !c.lit) c.woke = t; c.lit = lit; c.el.classList.toggle('on', lit);
+    const lit = head > c.at; if (lit && !c.lit) { c.woke = t; sound.chip(chips.indexOf(c)); } c.lit = lit; c.el.classList.toggle('on', lit);
     if (!lit || !seen(c.y, c.s + 50)) continue;
     const age = t - (c.woke ?? -9), up = age < .5 ? (Math.sin(age * 60) > 0 ? 1 : .3) : 1, { x, s } = c, y = c.y - top;
     ctx.fillStyle = '#ffe7ab'; for (let i = -s + 5; i <= s - 5; i += 5) { ctx.fillRect(x - s - 5, y + i, 5, 2); ctx.fillRect(x + s + 1, y + i, 5, 2); ctx.fillRect(x + i, y - s - 5, 2, 5); ctx.fillRect(x + i, y + s + 1, 2, 5); }
     if (narrow) rect(ctx, '#ffc25c', 12, y - 1, x - s - 17, 2);
     ctx.fillStyle = '#e0a040'; ctx.fillRect(x - s, y - s, s * 2 + 1, 1); ctx.fillRect(x - s, y + s, s * 2 + 1, 1); ctx.fillRect(x - s, y - s, 1, s * 2); ctx.fillRect(x + s, y - s, 1, s * 2);
     rect(ctx, '#7dffb0', x - s + 4, y - s + 4, 3, 3); glow(x - s + 5, y - s + 5, 9, '90,255,150', .9);
+    if (c.show && (age > .35 || !dt)) { const r = s - 6; c.clock = (c.clock ?? s + c.at % 7) + dt * (1 + (c.hot || 0) * 1.6); rect(ctx, '#0c0815', x - r, y - r, r * 2, r * 2); ctx.save(); ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.clip(); ctx.translate(x - r, y - r); MOTIFS[c.show](ctx, LIVE, r * 2, r * 2, c.clock); ctx.restore(); }
     glow(x, y, s * 2.1, GOLD, .5 * up); glow(x, y, s * 1.5, HOT, .3 * up);
     if (age < .9) glow(x, y, s * (1.5 + age * 3), '255,240,200', .9 - age);
     c.hot = mix(c.hot || 0, c.el.matches(':hover, :focus-within') ? 1 : 0, .15); if (c.hot > .05) glow(x, y, s * 2.4, '255,240,200', c.hot * .5);
@@ -223,6 +229,7 @@ function draw(t, dt, top) {
     ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip(); ctx.translate(x, y); MOTIFS[m.name](ctx, LIVE, w, h, m.clock); ctx.restore();
     glow(x + w / 2, y + h / 2, w * .95, HOT, .22 + (c.hot || 0) * .25, h * .9); glow(x + w / 2, y + h / 2, w * .6, GOLD, .18);
   }
+  if (gate && seen(gate.y + gate.h / 2, gate.h)) bench.draw(ctx, LIVE, top, t, gate.c?.lit);
   // The light panel at the end.
   if (seen(panel.y, 60)) {
     const on = head > total - 6, shift = Math.floor(t * 13), x0 = panel.x - Math.floor(panel.cols * 1.5), y0 = panel.y - top - Math.floor(panel.rows * 1.5);

@@ -15,10 +15,20 @@ const files = new Map([
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
   ['/robots.txt', ['robots.txt', 'text/plain; charset=utf-8']],
   ['/og.png', ['og.png', 'image/png']],
+  ['/Lucas-Ligenza-Resume.pdf', ['Lucas-Ligenza-Resume.pdf', 'application/pdf']],
+  ['/facts/', ['facts/index.html', 'text/html; charset=utf-8']],
+  ['/projects/pondputer/', ['projects/pondputer/index.html', 'text/html; charset=utf-8']],
+  ['/projects/kinderverse/', ['projects/kinderverse/index.html', 'text/html; charset=utf-8']],
+  ['/media/pondputer-adder.mp4', ['media/pondputer-adder.mp4', 'video/mp4']],
   ['/media/pondputer.webp', ['media/pondputer.webp', 'image/webp']],
   ['/media/pondputer-logo.png', ['media/pondputer-logo.png', 'image/png']]
 ]);
+const ask = require('../api/ask.js');
 const server = http.createServer((request, response) => {
+  if (request.url === '/api/ask') {
+    const parts = []; request.on('data', part => parts.push(part)).on('end', () => { request.body = Buffer.concat(parts).toString(); ask(request, response); });
+    return;
+  }
   if (!['GET', 'HEAD'].includes(request.method)) {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end('Method not allowed');
     return;

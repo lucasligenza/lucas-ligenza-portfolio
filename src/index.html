@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#03100f">
 <title>Lucas Ligenza, Associate AI Engineer</title>
-<meta name="description" content="Lucas Ligenza is an Associate AI Engineer at IBM. Follow a pixel path through his experience and projects, across a pond at night.">
+<meta name="description" content="Lucas Ligenza is an Associate AI Engineer at IBM. Follow a koi through his experience and projects, down a current of ones and zeros.">
 <meta property="og:title" content="Lucas Ligenza, Associate AI Engineer">
-<meta property="og:description" content="Follow a pixel path through my experience and projects, across a pond at night.">
+<meta property="og:description" content="Follow a koi through my experience and projects, down a current of ones and zeros.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lucas-ligenza-portfolio.vercel.app/">
 <meta property="og:image" content="https://lucas-ligenza-portfolio.vercel.app/og.png">
@@ -25,7 +25,6 @@
   <nav aria-label="Sections">
     <a href="#experience">Experience</a>
     <a href="#projects">Projects</a>
-    <a href="#beyond-work" class="wide">Beyond work</a>
     <a href="#contact">Contact</a>
   </nav>
   <button id="motion" type="button" aria-pressed="false">Pause</button>
@@ -33,14 +32,14 @@
 
 <main>
 <section id="top" class="hero" aria-labelledby="name">
-  <div class="hero-copy">
+  <div class="hero-copy" data-quiet>
     <h1 id="name"><span class="sr">Lucas Ligenza</span>{{NAME}}</h1>
-    <div data-quiet>
+    <div>
       <p class="role">Associate AI Engineer at IBM</p>
-      <p class="intro">I build agentic AI with federal clients. On my own time I make games, simulations and the occasional tiny computer.</p>
+      <p class="intro">I build agentic AI with federal clients. I also made Pondputer, a game where you build a computer in a koi pond.</p>
       <div class="actions">
-        <a class="button main" href="#experience">Walk the path</a>
-        <a class="button" href="#projects">See projects</a>
+        <a class="button main" href="#experience">See my experience</a>
+        <a class="button" href="#projects">Projects</a>
         <a class="button" href="https://github.com/lucasligenza" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
@@ -50,9 +49,9 @@
 <section id="experience" class="trail" aria-labelledby="experienceTitle">
   <div class="head" id="about" data-quiet>
     <h2 id="experienceTitle">Where I’ve been</h2>
-    <p>Each lantern is a stop, starting with today and heading back.</p>
+    <p>From today, heading back.</p>
   </div>
-  <ol class="stops" data-path="stones">
+  <ol class="stops">
 {{EXPERIENCE}}
   </ol>
 </section>
@@ -60,18 +59,11 @@
 <section id="projects" class="trail" aria-labelledby="projectsTitle">
   <div class="head" data-quiet>
     <h2 id="projectsTitle">What I’ve built</h2>
-    <p>The path turns to water here. Follow the koi.</p>
+    
   </div>
-  <ol class="stops" data-path="current">
+  <ol class="stops">
 {{PROJECTS}}
   </ol>
-</section>
-
-<section id="beyond-work" class="beyond" aria-labelledby="beyondTitle">
-  <div class="head" data-quiet><h2 id="beyondTitle">Beyond work</h2></div>
-  <ul class="pads">
-{{INTERESTS}}
-  </ul>
 </section>
 
 <section id="contact" class="contact" aria-labelledby="contactTitle">
@@ -82,7 +74,7 @@
     <div class="actions">
       <a class="button" href="https://www.linkedin.com/in/lucasligenza/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a class="button" href="https://github.com/lucasligenza" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="button" href="#top">Back to the pond</a>
+      <a class="button" href="#top">Back to the top</a>
     </div>
   </div>
   <div id="fire" aria-hidden="true"></div>

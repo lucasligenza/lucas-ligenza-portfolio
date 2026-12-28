@@ -1,6 +1,6 @@
 // The world behind the page, painted in chunky pixels (one is PX screen pixels).
 // The ground is baked once into tiles as you reach them. One small canvas over it
-// redraws everything that moves: ASCII grass and water, koi, lanterns and the fire.
+// redraws everything that moves: ASCII grass and water, the moon, koi and the fire.
 // The page itself is plain HTML and reads fine without any of this.
 {
 'use strict';
@@ -30,9 +30,9 @@ const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
 /* ---------------------------------------------------------------- colors */
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const pack = ([r, g, b], a = 255) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
-const WATER = ['#081030', '#0c1a47', '#123062', '#1b477a', '#286690', '#4a93ab'].map(c => pack(rgb(c)));
-const LAND = ['#060a14', '#080f1b', '#0b1624', '#0f1d2c'].map(c => pack(rgb(c)));
-const RIM = pack(rgb('#b4dcf0')), MOON = [185, 208, 245];
+const WATER = ['#04141a', '#062129', '#0a333a', '#114c50', '#1f706d', '#4fa898'].map(c => pack(rgb(c)));
+const LAND = ['#050b0a', '#07110f', '#0a1a16', '#0f251d'].map(c => pack(rgb(c)));
+const RIM = pack(rgb('#a5e0cf'));
 
 /* ---------------------------------------------------------------- characters: a 3 by 5 pixel font */
 const GLYPHS = Object.fromEntries(Object.entries({
@@ -45,7 +45,7 @@ const GLYPHS = Object.fromEntries(Object.entries({
 }).map(([char, bits]) => [char, [...bits].flatMap((bit, i) => bit === '1' ? [[i % 3, Math.floor(i / 3)]] : [])]));
 
 /* ---------------------------------------------------------------- the lay of the land */
-let W = 0, H = 0, narrow = false, ponds = [], trails = {}, quiet = [], moon = null, fire = null, traces = [], pads = [], tiles = [];
+let W = 0, H = 0, narrow = false, pond = null, trail = null, quiet = [], moon = null, fire = null, pads = [], tiles = [];
 let originX = 0;
 
 // Box of an element in world pixels.
@@ -54,38 +54,20 @@ function box(element) {
   return { x: (r.left - originX) / PX, y: (r.top + scrollY) / PX, w: r.width / PX, h: r.height / PX };
 }
 
-// How far inside the water a spot is; negative on land.
+// How far inside the water a spot is; negative on land. The top of the page is
+// open water. The banks come in once you are past it, and the far shore ends it.
 function depth(x, y) {
-  let best = -99;
-  for (const p of ponds) {
-    if (y < p.y0 - 30 || y > p.y1 + 30) continue;
-    const r = p.r, qx = Math.max(p.x0 + r - x, x - p.x1 + r), qy = Math.max(p.y0 + r - y, y - p.y1 + r);
-    best = Math.max(best, qx > 0 && qy > 0 ? r - Math.hypot(qx, qy) : r - Math.max(qx, qy));
-  }
-  if (best < -20 || best > 60) return best;
-  return best + ((noise(x / 21, y / 21, 3) - .5) * 15 + (noise(x / 6, y / 6, 4) - .5) * 4) * (narrow ? .4 : 1);
+  const inset = -34 + (34 + pond.inset) * smooth(clamp((y - pond.open) / 90, 0, 1));
+  const side = Math.min(x - inset, W - inset - x), end = pond.end - y, round = narrow ? 22 : 54;
+  const d = side < round && end < round ? round - Math.hypot(round - side, round - end) : Math.min(side, end);
+  if (d < -20 || d > 60) return d;
+  return d + ((noise(x / 21, y / 21, 3) - .5) * 15 + (noise(x / 6, y / 6, 4) - .5) * 4) * (narrow ? .4 : 1);
 }
 
 // A trail gives its x at any y, so whoever travels it only needs to know how far down it is.
-function makeTrail(points, square) {
-  const at = y => {
-    if (y <= points[0].y) return points[0].x;
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1], b = points[i];
-      if (y > b.y) continue;
-      const gap = b.y - a.y, dx = b.x - a.x;
-      if (!square) return a.x + dx * smooth((y - a.y) / gap) + Math.sin(y / 17) * (narrow ? 1 : 2.5);
-      const run = Math.min(gap, Math.abs(dx)) || 1;
-      return a.x + dx * clamp((y - a.y - (gap - run) / 2) / run, 0, 1);
-    }
-    return points[points.length - 1].x;
-  };
-  return { at, y0: points[0].y, y1: points[points.length - 1].y, stops: points.filter(p => p.spot) };
-}
-
-function layTrail(list, start, end, square) {
-  const points = [start];
-  for (const stop of list.children) {
+function layTrail(start, end, lists) {
+  const points = start;
+  for (const stop of lists.flatMap(list => [...list.children])) {
     const card = box(stop.querySelector('.card')), spot = box(stop.querySelector('.mark-spot'));
     if (narrow) points.push({ x: card.x / 2, y: card.y + 14, spot: { y: card.y + 14 } });
     else {
@@ -94,7 +76,18 @@ function layTrail(list, start, end, square) {
     }
   }
   points.push(end);
-  return makeTrail(points, square);
+  // Straight down, across at 45 degrees where there is room, and down again.
+  const at = y => {
+    if (y <= points[0].y) return points[0].x;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      if (y > b.y) continue;
+      const gap = b.y - a.y, dx = b.x - a.x, run = Math.min(gap, Math.abs(dx)) || 1;
+      return a.x + dx * clamp((y - a.y - (gap - run) / 2) / run, 0, 1);
+    }
+    return points[points.length - 1].x;
+  };
+  return { at, y0: points[0].y, y1: end.y, stops: points.filter(p => p.spot) };
 }
 
 function survey() {
@@ -102,41 +95,28 @@ function survey() {
   originX = page.left;
   W = Math.ceil(page.width / PX); H = Math.ceil(page.height / PX);
   narrow = innerWidth <= 960;
-  const hero = box($('#top')), projects = box($('#projects')), contact = box($('#contact'));
-  const inset = narrow ? 3 : Math.max(10, W * .035);
-  const lakeTop = projects.y + (narrow ? 8 : 34);
-  ponds = [
-    { x0: inset, x1: W - inset, y0: narrow ? 20 : 26, y1: hero.y + hero.h - 14, r: narrow ? 26 : 60 },
-    { x0: inset, x1: W - inset, y0: lakeTop, y1: contact.y - 26, r: narrow ? 26 : 60 }
-  ];
-  const gutter = narrow ? box($('.stop .card')).x / 2 : W / 2;
-  const below = selector => { const b = box($(selector)); return b.y + b.h + 7; };
-  trails = {
-    stones: layTrail($('[data-path=stones]'), { x: gutter, y: narrow ? ponds[0].y1 + 6 : below('#experience .head') }, { x: gutter, y: lakeTop - 3 }, false),
-    current: layTrail($('[data-path=current]'), { x: gutter, y: narrow ? lakeTop + 8 : below('#projects .head') }, { x: gutter, y: box($('#beyond-work')).y + 34 }, true)
-  };
+  const hero = box($('#top')), contact = box($('#contact'));
+  pond = { inset: narrow ? 3 : Math.max(4, W * .03 - 8), open: hero.h * .92, end: contact.y - 8 };
   quiet = [...document.querySelectorAll('[data-quiet], .card')].map(box);
   const f = box($('#fire'));
   fire = { x: Math.round(f.x + f.w / 2), y: Math.round(f.y + f.h - 14) };
-  moon = narrow
-    ? { x: W * .7, y: Math.min(hero.h * .27, 78), r: Math.min(W * .24, 44) }
-    : { x: W * .755, y: hero.h * .43, r: Math.min(W * .15, hero.h * .27) };
-  moon.x = Math.round(moon.x); moon.y = Math.round(moon.y); moon.r = Math.round(moon.r);
+  const r = narrow ? Math.min(W * .2, 34) : Math.min(W * .105, hero.h * .2);
+  moon = { x: Math.round(W * (narrow ? .72 : .78)), y: Math.round(narrow ? Math.max(60, hero.h * .24) : hero.h * .38), r: Math.round(r) };
 
-  // Faint circuit lines on the pond floor, and lily pads by the shore.
-  traces = []; pads = [];
-  const moonClear = (x, y, reach) => Math.hypot(x - moon.x, y - moon.y) > moon.r + reach;
-  const clear = (x, y, reach) => moonClear(x, y, reach) && !quiet.some(q => x > q.x - reach && x < q.x + q.w + reach && y > q.y - reach && y < q.y + q.h + reach);
-  ponds.forEach((pond, n) => {
-    for (let y = pond.y0 + 30, i = 0; y < pond.y1 - 50; y += narrow ? 60 : 34, i++) {
-      const side = i % 2 ? 1 : -1, turn = 10 + hash(i, n, 5) * 22, first = 14 + hash(i, n, 6) * 40, last = 10 + hash(i, n, 7) * 34;
-      const x = Math.round(side < 0 ? pond.x0 + 20 + hash(i, n, 8) * W * .16 : pond.x1 - 20 - hash(i, n, 8) * W * .16), top = Math.round(y);
-      const line = [[x, top], [x - side * first, top], [x - side * (first + turn), top + turn], [x - side * (first + turn + last), top + turn]].map(p => p.map(Math.round));
-      if (line.every(([a, b]) => clear(a, b, 4)) && clear((line[1][0] + line[2][0]) / 2, top + turn / 2, 4)) traces.push(line);
-      const pad = { x: Math.round(side < 0 ? pond.x0 + 12 + hash(i, n, 10) * 14 : pond.x1 - 12 - hash(i, n, 10) * 14), y: top + 16, r: 6 + Math.round(hash(i, n, 11) * 6), turn: hash(i, n, 12) * 6.28, bloom: hash(i, n, 13) > .5 };
-      if (hash(i, n, 9) > .45 && clear(pad.x, pad.y, pad.r + 2)) pads.push(pad);
-    }
-  });
+  const gutter = narrow ? box($('.stop .card')).x / 2 : W / 2;
+  trail = layTrail(narrow
+    ? [{ x: gutter, y: hero.h - 22 }]
+    : [{ x: moon.x, y: moon.y + moon.r + 8 }, { x: W / 2, y: hero.h + 34 }],
+  { x: gutter, y: pond.end - 16 }, [...document.querySelectorAll('.stops')]);
+
+  // Lily pads by the shore.
+  pads = [];
+  const clear = (x, y, reach) => !quiet.some(q => x > q.x - reach && x < q.x + q.w + reach && y > q.y - reach && y < q.y + q.h + reach);
+  for (let y = pond.open + 110, i = 0; y < pond.end - 50; y += narrow ? 90 : 52, i++) {
+    const size = 6 + Math.round(hash(i, 1, 11) * 6), out = pond.inset + 12 + hash(i, 1, 10) * 14;
+    const pad = { x: Math.round(i % 2 ? W - out : out), y: Math.round(y), r: size, turn: hash(i, 1, 12) * 6.28, bloom: hash(i, 1, 13) > .5 };
+    if (clear(pad.x, pad.y, size + 2)) pads.push(pad);
+  }
 
   tiles.forEach(tile => tile?.remove());
   tiles = [];
@@ -161,25 +141,22 @@ function flatStone(g, x, y, rx, ry, shadow = true) {
   ellipse(g, x, y, rx, ry, (nx, ny, d, px, py) => d > .72 && ny < 0 ? '#5a6fa5' : ny > .5 ? '#1b2543' : bayer(px, py) > .8 + ny * .5 ? '#3a4c78' : '#2c3860');
 }
 function lilyPad(g, x, y, r, turn, bloom) {
-  ellipse(g, x + 1, y + 2, r, r * .72, '#060d28');
+  ellipse(g, x + 1, y + 2, r, r * .72, '#031014');
   ellipse(g, x, y, r, r * .72, (nx, ny, d, px, py) => {
     const a = Math.atan2(ny, nx), away = Math.abs(((a - turn + 9.42) % 6.28) - 3.14);
     if (away < .3 && d > .03) return null;
-    return d > .8 ? (ny < 0 ? '#2f7f78' : '#0e2a3c') : bayer(px, py) > .8 && Math.sin(a * 6) > 0 ? '#1c5759' : '#143f4c';
+    return d > .8 ? (ny < 0 ? '#5a9a5c' : '#15382c') : bayer(px, py) > .8 && Math.sin(a * 6) > 0 ? '#2f6a45' : '#1f5038';
   });
-  if (bloom) { ellipse(g, x + r * .4, y - 2, 3, 2.4, '#8a5aa8'); ellipse(g, x + r * .4, y - 2.6, 2, 1.4, '#f2a6cc'); g.fillStyle = '#ffe0a8'; g.fillRect(Math.round(x + r * .4), Math.round(y - 3), 1, 1); }
+  if (bloom) { ellipse(g, x + r * .4, y - 2, 3, 2.4, '#b4476a'); ellipse(g, x + r * .4, y - 2.6, 2, 1.4, '#f2a6cc'); g.fillStyle = '#ffe0a8'; g.fillRect(Math.round(x + r * .4), Math.round(y - 3), 1, 1); }
 }
 function moonShade(nx, ny) {
   let v = .97 - .16 * Math.max(0, nx * .7 + ny * .5);
   for (const [x, y, r] of [[-.32, -.28, .25], [.36, -.42, .16], [.22, .12, .2], [-.45, .3, .13], [.62, .05, .1], [-.02, -.68, .1]]) {
     const d = Math.hypot(nx - x, ny - y);
-    if (d < r) v -= d > r * .78 && ny < y ? .3 : .19;
+    if (d < r) v -= d > r * .7 && ny < y ? .38 : .27;
   }
   return v;
 }
-// 0 where the moon is solid pixels, 1 where it has come apart into characters.
-const moonLoose = ny => clamp((ny + .22) / .62, 0, 1);
-
 function bake(index) {
   const tile = document.createElement('canvas'), top = index * TILE, height = Math.min(TILE, H - top);
   tile.width = W; tile.height = height;
@@ -195,13 +172,9 @@ function bake(index) {
     else {
       const shore = Math.max(0, 1 - d / 26);
       const vein = Math.abs(noise(x / 13, y / 13, 9) - .5) < .022 + shore * .02 ? .8 : 0;
-      const v = shore * shore * 3.6 + (noise(x / 44, y / 30, 5) - .3) * 2.7 + vein * (.35 + shore);
+      const calm = .8 + .7 * smooth(clamp((y - pond.open) / 90, 0, 1)); // Quieter water behind the name.
+      const v = .35 + shore * shore * 3.4 + (noise(x / 60, y / 40, 5) - .3) * calm + vein * (.2 + shore) * (calm - .6);
       color = WATER[clamp(Math.floor(v + dither), 0, 5)];
-      const nx = (x - moon.x) / moon.r, ny = (y - moon.y) / moon.r, dist = nx * nx + ny * ny;
-      if (dist <= 1 && dither > moonLoose(ny)) {
-        const shade = Math.round(moonShade(nx, ny) * 9 + dither * .9 - .45) / 9;
-        color = pack([222 * shade, 236 * shade, 255 * Math.min(1, shade * 1.04)].map(c => Math.min(255, c)));
-      }
     }
     out[j * W + x] = color;
   }
@@ -209,47 +182,22 @@ function bake(index) {
   g.translate(0, -top);
   const near = (y, reach) => y > top - reach && y < top + TILE + reach;
 
-  for (const line of traces) {
-    if (!near(line[0][1], 60)) continue;
-    g.fillStyle = '#1d4a86';
-    walk(line, (x, y) => { if (depth(x, y) > 12) g.fillRect(x, y, 1, 1); });
-    for (const [x, y] of [line[0], line[3]]) if (depth(x, y) > 12) { g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = '#4a93ab'; g.fillRect(x, y, 1, 1); g.fillStyle = '#1d4a86'; }
-  }
   for (const p of pads) if (near(p.y, 20)) lilyPad(g, p.x, p.y, p.r, p.turn, p.bloom);
 
-  const { stones, current } = trails;
-  for (let y = stones.y0, i = 0; y <= stones.y1; y += narrow ? 8 : 10, i++) {
-    if (near(y, 12)) flatStone(g, Math.round(stones.at(y) + (i % 2 ? 2 : -2) * (narrow ? .5 : 1)), Math.round(y), narrow ? 4 : 7 + (i % 3), narrow ? 2.6 : 3.8);
+  for (let y = Math.floor(Math.max(trail.y0, top - 2)); y <= Math.min(trail.y1, top + TILE + 2); y++) {
+    const x = Math.round(trail.at(y));
+    g.fillStyle = '#1f706d'; g.fillRect(x - 3, y, 7, 1);
+    g.fillStyle = '#04141a'; g.fillRect(x - 2, y, 5, 1);
   }
-  for (let y = Math.floor(Math.max(current.y0, top - 2)); y <= Math.min(current.y1, top + TILE + 2); y++) {
-    const x = Math.round(current.at(y));
-    g.fillStyle = '#286690'; g.fillRect(x - 3, y, 7, 1);
-    g.fillStyle = '#0a1233'; g.fillRect(x - 2, y, 5, 1);
-  }
-  if (!narrow) {
-    for (const { spot, x } of stones.stops) if (near(spot.y, 40)) {
-      for (let i = 1; i < 3; i++) flatStone(g, Math.round(spot.x + (x - spot.x) * (.42 + i * .19)), Math.round(spot.y + (i % 2)), 4, 3);
-      flatStone(g, spot.x, spot.y + 5, 21, 13);
-    }
-    for (const { spot, x } of current.stops) if (near(spot.y, 40)) {
-      const left = Math.round(Math.min(x, spot.x)), wide = Math.round(Math.abs(x - spot.x)), y = Math.round(spot.y);
-      g.fillStyle = '#286690'; g.fillRect(left, y - 1, wide, 3);
-      g.fillStyle = '#6fc3c9'; g.fillRect(left, y, wide, 1);
-      lilyPad(g, spot.x, spot.y + 4, 21, spot.away > 0 ? 2.4 : .7, false);
-    }
+  if (!narrow) for (const { spot, x } of trail.stops) if (near(spot.y, 40)) {
+    // A still round pool under each logo, fed by the current.
+    const left = Math.round(Math.min(x, spot.x)), wide = Math.round(Math.abs(x - spot.x)), y = Math.round(spot.y);
+    g.fillStyle = '#1f706d'; g.fillRect(left, y - 2, wide, 5);
+    g.fillStyle = '#04141a'; g.fillRect(left, y - 1, wide, 3);
+    ellipse(g, spot.x, spot.y, 26, 26, (nx, ny, d) => d > .93 ? '#1f706d' : d > .8 ? '#062129' : d > .74 ? '#114c50' : '#04141a');
   }
   ground.append(tile);
   tiles[index] = tile;
-}
-
-// Every pixel along a polyline whose parts are straight or at 45 degrees.
-function walk(points, visit) {
-  let n = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [ax, ay] = points[i - 1], [bx, by] = points[i], steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) || 1;
-    for (let s = 0; s < steps; s++) visit(Math.round(ax + (bx - ax) * s / steps), Math.round(ay + (by - ay) * s / steps), n++);
-  }
-  return n;
 }
 
 function bakeNear(limit) {
@@ -271,11 +219,9 @@ let school = [], guideKoi = null;
 const makeKoi = (x, y, coat, angle = Math.PI / 2) => ({ coat: COATS[coat % COATS.length], angle, homeX: x, homeY: y, seed: coat * 1.7 + x, spine: BODY.map((_, i) => [x - Math.cos(angle) * i * LINK, y - Math.sin(angle) * i * LINK]) });
 
 function placeKoi() {
-  const [first, lake] = ponds;
-  school = [[moon.x - moon.r * .9, moon.y + moon.r * .75, 0], [moon.x + moon.r * .7, moon.y + moon.r * 1.05, 1], [W * .55, first.y0 + (first.y1 - first.y0) * .16, 2]].map(([x, y, c]) => makeKoi(x, y, c, c * 2));
-  for (let y = lake.y0 + 60, i = 0; y < lake.y1 - 30; y += narrow ? 190 : 120, i++) school.push(makeKoi(W * (i % 2 ? .8 : .2), y, i + 1, i));
-  const y = trails.current.y0;
-  guideKoi = makeKoi(trails.current.at(y), y, 0);
+  school = [makeKoi(moon.x - moon.r * 1.1, moon.y + moon.r * .5, 1, 2)];
+  for (let y = pond.open + 170, i = 0; y < pond.end - 30; y += narrow ? 230 : 170, i++) school.push(makeKoi(W * (i % 2 ? .82 : .18), y, i + 2, i));
+  guideKoi = makeKoi(trail.at(trail.y0), trail.y0, 0);
 }
 function follow(spine) {
   for (let i = 1; i < spine.length; i++) {
@@ -310,7 +256,7 @@ function drawKoi(koi, top, t) {
     return { x: x + nx * sway, y: y - top + ny * sway, nx, ny, bx: (bx - ax) / d, by: (by - ay) / d };
   });
   ctx.globalAlpha = .45;
-  for (let i = 0; i < n; i++) disc(p[i].x + 3, p[i].y + 4, BODY[i], '#040822');
+  for (let i = 0; i < n; i++) disc(p[i].x + 3, p[i].y + 4, BODY[i], '#020c0f');
   ctx.globalAlpha = .9;
   const tail = p[n - 1];
   for (const side of [1, -1]) {
@@ -327,21 +273,7 @@ function drawKoi(koi, top, t) {
   for (const side of [1, -1]) ctx.fillRect(Math.round(p[1].x + p[1].nx * side * 2), Math.round(p[1].y + p[1].ny * side * 2), 1, 1);
 }
 
-/* ---------------------------------------------------------------- sprites */
-const PALETTE = { h: '#5a3418', s: '#f2c9a0', e: '#10122a', c: '#4a6fc4', C: '#2c4688', p: '#1b2543', b: '#0b0f19', K: '#7286b8', k: '#2c3860', y: '#ffe0a8', o: '#f0b060', d: '#1b2543' };
-const LAMP = ['...K...', '..kkk..', '.kkkkk.', '..oyo..', '..yyy..', '..oyo..', '.kkkkk.', '...k...', '...k...', '...k...', '...k...', '..kkk..'];
-const WALKER = {
-  down: ['..hhhh..', '.hhhhhh.', '.hsssss.', '.sesses.', '..ssss..', '.cccccc.', 'ccccccCs', 's.cccC..', '..pppp..'],
-  up: ['..hhhh..', '.hhhhhh.', '.hhhhhh.', '.hhhhhh.', '..ssss..', '.CccccC.', 'CccccccC', 's.cccC.s', '..pppp..'],
-  still: ['..p..p..', '..b..b..'], left: ['..p..p..', '..b.....'], right: ['..p..p..', '.....b..']
-};
-function stamp(rows, x, y, dark) {
-  rows.forEach((row, j) => [...row].forEach((mark, i) => {
-    if (mark === '.') return;
-    ctx.fillStyle = dark && 'yo'.includes(mark) ? PALETTE.d : PALETTE[mark];
-    ctx.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1);
-  }));
-}
+/* ---------------------------------------------------------------- light */
 const halos = {};
 function glow(x, y, r, color, alpha) {
   const halo = halos[color] ||= (() => {
@@ -356,7 +288,7 @@ function glow(x, y, r, color, alpha) {
   ctx.drawImage(halo, Math.round(x - r), Math.round(y - r), r * 2, r * 2);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
-const WARM = '240,160,80', COOL = '111,195,201', PALE = '160,195,255';
+const WARM = '240,150,80', COOL = '95,225,195', PALE = '150,215,205';
 
 /* ---------------------------------------------------------------- ASCII */
 let frame = null, ink = null;
@@ -407,42 +339,44 @@ function drawCharacters(top, t, lights) {
         if (kind > .985) { // A few fireflies.
           const blink = Math.max(0, Math.sin(t * 1.3 + kind * 9000));
           put('.', sx + Math.round(Math.sin(t * .7 + col) * 2), sy + Math.round(Math.cos(t * .5 + row) * 2), 255, 224, 150, 40 + 215 * blink * blink);
-        } else if (kind > .95) put('*', sx, sy, 106 + warm * 150, 74 + warm * 110, 140 + warm * 50, 215);
+        } else if (kind > .95) put('*', sx, sy, 150 + warm * 105, 72 + warm * 90, 96 + warm * 50, 200);
         else {
           const char = kind > .5 ? (wind > .75 ? '/' : wind < -.75 ? '\\' : '|') : kind > .32 ? '"' : kind > .2 ? ';' : kind > .1 ? "'" : ',';
-          put(char, sx, sy, 26 + warm * 214 + kind * 10, 58 + warm * 122 + kind * 26, 68 + warm * 16, 225);
+          put(char, sx, sy, 24 + warm * 216 + kind * 14, 60 + warm * 112 + kind * 34, 46 + warm * 24, 225);
         }
         continue;
       }
-      const nx = (x - moon.x) / moon.r, ny = (y - moon.y) / moon.r;
-      if (nx * nx + ny * ny < 1) {
-        const loose = moonLoose(ny);
-        if (loose < .12) continue;
-        const drift = Math.sin(y * .5 + t * 1.6 + nx * 2) * loose;
-        const v = clamp(moonShade(nx + drift * .06, ny) + noise(x / 7, y / 7 - t * .6, 41) * .35 - .3 - loose * .12, 0, .99);
-        const lit = .55 + v * .6;
-        put(MOON_RAMP[Math.floor(v * 10)], sx + Math.round(drift), sy, MOON[0] * lit + 30, MOON[1] * lit + 20, 255, 255 * Math.min(1, loose * 2.2));
-        continue;
-      }
-      // Moonlight on the water below it, thinning out as it goes.
-      const trail = (y - moon.y) / moon.r - .85;
-      if (trail > 0 && trail < 1.5 && Math.abs(nx) < .75 - trail * .42 && noise(x / 11 + 9, y / 3 - t * .7, 42) > .36 + trail * .24) {
-        put(kind > .5 ? '=' : '~', sx, sy, 130, 170, 235, 215 - trail * 105);
-        continue;
-      }
+      if (Math.hypot(x - moon.x, y - moon.y) < moon.r + 5) continue;
       let wave = noise(x / 17 + t * .12, y / 9 - t * .18, 43) * .62 + noise(x / 7 - t * .2, y / 5, 44) * .38, ring = 0;
       for (const r of ripples) {
         const age = t - r.t, d = Math.hypot(x - r.x, (y - r.y) * 1.25);
         ring = Math.max(ring, (1 - Math.abs(d - age * 26) / 5) * (1 - age / r.life));
       }
-      if (ring > .1) { put(ring > .55 ? '=' : ring > .3 ? '~' : '-', sx, sy, 90 + ring * 150, 170 + ring * 75, 215 + ring * 40, 90 + ring * 165); continue; }
-      const c = trails.current, reach = y > c.y0 && y < c.y1 ? Math.abs(x - c.at(y)) : 99;
-      if (reach < 15 && reach > 5 && kind > .5) { // Bits drift beside the current: koi are ones, still water is zero.
-        const passed = y < guideKoi.spine[0][1];
-        if (noise(x / 5, y / 9 - t * .8, 45) > .42) put(passed ? '1' : '0', sx, sy, passed ? 125 : 45, passed ? 225 : 105, passed ? 225 : 150, passed ? 210 : 120);
+      if (ring > .1) { put(ring > .55 ? '=' : ring > .3 ? '~' : '-', sx, sy, 70 + ring * 150, 170 + ring * 80, 160 + ring * 75, 90 + ring * 165); continue; }
+      const reach = y > trail.y0 - 4 && y < trail.y1 ? Math.abs(x - trail.at(y)) : 99;
+      if (reach < 21 && reach > 5) { // Bits drift beside the current: ones where the koi has been, zeros where it hasn't.
+        const passed = y < guideKoi.spine[0][1], near = 1 - (reach - 5) / 16;
+        if (kind < .3 + near * .45 && noise(x / 5, y / 9 - t * .8, 45) > .4) put(passed ? '1' : '0', sx, sy, passed ? 150 : 50, passed ? 245 : 130, passed ? 215 : 120, (passed ? 95 : 70) + near * (passed ? 150 : 70));
         continue;
       }
-      if (wave > .6) put(wave > .74 ? '~' : wave > .67 ? '-' : '.', sx, sy, 45 + warm * 80, 105 + warm * 60, 160 + warm * 30, 70 + (wave - .6) * 700);
+      if (y < pond.open) wave -= .09;
+      if (wave > .62) put(wave > .74 ? '~' : wave > .68 ? '-' : '.', sx, sy, 40 + warm * 80, 125 + warm * 50, 120 + warm * 20, 60 + (wave - .62) * 600);
+    }
+  }
+}
+
+// The moon is a reflection, so all of it is characters and all of it moves:
+// each row slides on the same slow swell, more when a ripple passes.
+function drawMoon(top, t) {
+  if (moon.y + moon.r < top) return;
+  for (let row = -Math.ceil(moon.r / 5); row * 5 <= moon.r; row++) {
+    const y = row * 5, half = Math.sqrt(Math.max(0, moon.r * moon.r - y * y));
+    if (half < moon.r * .3) continue; // No stray character at the poles.
+    const slide = Math.round(Math.sin(y * .16 - t * 1.5) * 2.4 + Math.sin(y * .37 + t * .9) * 1.1);
+    for (let x = -Math.floor(half / CELL_W) * CELL_W; x <= half; x += CELL_W) {
+      const shade = moonShade(x / moon.r, y / moon.r), glint = noise((x + slide) / 9, y / 6 - t * .5, 41);
+      const v = clamp((shade - .5) * 1.85 + (glint - .5) * .3, 0, .99);
+      put(MOON_RAMP[2 + Math.floor(v * 8)], moon.x + x + slide - 1, moon.y + y - top - 2, 120 + v * 135, 175 + v * 75, 165 + v * 65, 255);
     }
   }
 }
@@ -483,20 +417,14 @@ function drawHearth(top) {
 }
 
 /* ---------------------------------------------------------------- each frame */
-let clock = 0, last = 0, paused = calm.matches, walkerY = -1, stride = 0, facing = 'down', pointer = null, ripples = [], scheduled = false;
+let clock = 0, last = 0, paused = calm.matches, pointer = null, ripples = [], scheduled = false, lastWake = 0;
 
 function travel(dt) {
   const eye = (scrollY + innerHeight * .56) / PX, ease = dt ? 1 - Math.exp(-dt * 5) : 1;
-  const { stones, current } = trails;
-  const want = clamp(eye, stones.y0, stones.y1);
-  if (walkerY < 0 || Math.abs(want - walkerY) > 400) walkerY = want;
-  const step = (want - walkerY) * ease;
-  walkerY = clamp(walkerY + step, stones.y0, stones.y1); stride += Math.abs(step);
-  if (Math.abs(step) > .15) facing = step > 0 ? 'down' : 'up';
-  const head = guideKoi.spine[0], goal = clamp(eye, current.y0 + 26, current.y1), y = head[1] + (goal - head[1]) * ease;
-  head[0] = current.at(y) + Math.sin(clock * 1.7) * 1.2;
+  const head = guideKoi.spine[0], goal = clamp(eye, trail.y0 + 26, trail.y1), y = head[1] + (goal - head[1]) * ease;
+  head[0] = trail.at(y) + Math.sin(clock * 1.7) * 1.2;
   head[1] = y;
-  if (!dt || Math.abs(guideKoi.spine[1][1] - y) > 60) guideKoi.spine.forEach((p, i) => { p[1] = y - i * LINK; p[0] = current.at(p[1]); });
+  if (!dt || Math.abs(guideKoi.spine[1][1] - y) > 60) guideKoi.spine.forEach((p, i) => { p[1] = y - i * LINK; p[0] = trail.at(p[1]); });
   else follow(guideKoi.spine);
 }
 
@@ -507,67 +435,49 @@ function draw(dt) {
   if (dt) {
     for (const koi of school) if (Math.abs(koi.homeY - view - innerHeight / PX / 2) < 260) swim(koi, t, dt);
     burn();
+    // The koi leaves rings as it goes, and now and then something touches the water.
+    if (t - lastWake > 1.5) {
+      lastWake = t;
+      ripples.push({ x: guideKoi.spine[0][0], y: guideKoi.spine[0][1], t, life: 1.5 });
+      if (Math.random() > .4) ripples.push({ x: Math.random() * W, y: view + Math.random() * innerHeight / PX, t, life: 2.4 });
+    }
   }
   ripples = ripples.filter(r => t - r.t < r.life);
 
-  const { stones, current } = trails, seen = (y, reach) => y > top - reach && y < top + life.height + reach;
-  const flicker = .92 + Math.sin(t * 9) * .04 + Math.sin(t * 23) * .04, wx = stones.at(walkerY);
-  const lamps = stones.stops.map(({ x, y, spot }) => ({ x: narrow ? x + 3 : x + spot.away * 13, y: y - 6, lit: walkerY >= y - 14 })).filter(l => seen(l.y, 60));
-  const small = narrow ? .62 : 1, lights = [];
-  if (seen(walkerY, 70)) lights.push({ x: wx, y: walkerY, r: 62 * small, power: flicker });
-  for (const l of lamps) if (l.lit) lights.push({ x: l.x, y: l.y, r: 56 * small, power: .95 });
+  const seen = (y, reach) => y > top - reach && y < top + life.height + reach;
+  const flicker = .92 + Math.sin(t * 9) * .04 + Math.sin(t * 23) * .04;
+  const lights = [];
   if (seen(fire.y, 130)) lights.push({ x: fire.x, y: fire.y - 14, r: 120, power: 1.15 * flicker });
   if (pointer) lights.push({ x: pointer.x, y: pointer.y, r: 34, power: .7 });
 
   life.style.top = `${top * PX}px`;
   drawCharacters(top, t, lights);
+  drawMoon(top, t);
   if (seen(fire.y, 110)) drawFireCharacters(top);
   ctx.clearRect(0, 0, life.width, life.height);
   ctx.putImageData(frame, 0, 0);
 
   if (seen(fire.y, 40)) { ctx.globalCompositeOperation = 'destination-over'; ringStones(false, top); ctx.globalCompositeOperation = 'source-over'; }
-  if (seen(moon.y, moon.r * 2)) glow(moon.x, moon.y - top - moon.r * .2, moon.r * 1.9, PALE, .42);
-  // Stones already walked stay warm.
-  for (let y = stones.y0; y <= walkerY; y += narrow ? 8 : 10) if (seen(y, 8)) glow(stones.at(y), y - top, narrow ? 8 : 15, WARM, .3);
+  if (seen(moon.y, moon.r * 2)) glow(moon.x, moon.y - top, moon.r * 2.1, PALE, .5);
   // The stretch of current the koi has swum is lit, with pulses running after it.
   const reached = guideKoi.spine[0][1];
-  for (let y = Math.max(Math.ceil(current.y0), top); y < Math.min(reached, top + life.height); y++) {
-    if (reached < current.y0 + 28) break;
-    const x = Math.round(current.at(y)), pulse = ((y - t * 34) % 46 + 46) % 46;
-    ctx.fillStyle = pulse > 40 ? '#f2ffff' : pulse > 30 ? '#a8ecec' : '#4fb0bd';
+  for (let y = Math.max(Math.ceil(trail.y0), top); y < Math.min(reached, top + life.height); y++) {
+    if (reached < trail.y0 + 28) break;
+    const x = Math.round(trail.at(y)), pulse = ((y - t * 34) % 46 + 46) % 46;
+    ctx.fillStyle = pulse > 40 ? '#f4fff8' : pulse > 30 ? '#a9f5dc' : '#3fbfa0';
     ctx.fillRect(x - 1, y - top, 3, 1);
     if (y % 9 === 0) glow(x, y - top, narrow ? 11 : 20, COOL, .34);
   }
-  for (const { x, y, spot } of current.stops) if (seen(y, 60)) {
+  for (const { x, y, spot } of trail.stops) if (seen(y, 60)) {
     const lit = reached >= y - 6;
-    ctx.fillStyle = lit ? '#d3ffff' : '#286690'; ctx.fillRect(Math.round(x) - 3, Math.round(y) - top - 3, 7, 7);
-    ctx.fillStyle = lit ? '#6fc3c9' : '#0a1233'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - top - 1, 3, 3);
-    if (lit) { glow(x, y - top, narrow ? 18 : 30, COOL, .8); if (!narrow) glow(spot.x, spot.y - top, 48, COOL, .6); }
+    ctx.fillStyle = lit ? '#dcfff2' : '#1f706d'; ctx.fillRect(Math.round(x) - 3, Math.round(y) - top - 3, 7, 7);
+    ctx.fillStyle = lit ? '#3fbfa0' : '#04141a'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - top - 1, 3, 3);
+    if (lit) { glow(x, y - top, narrow ? 18 : 30, COOL, .8); if (!narrow) { ctx.fillStyle = '#a9f5dc'; ctx.fillRect(Math.round(Math.min(x + spot.away * -3, spot.x + spot.away * 26)), Math.round(y) - top, 23, 1); glow(spot.x, spot.y - top, 58, COOL, .75); } }
   }
-  traces.forEach((line, i) => {
-    if (!seen(line[0][1], 40)) return;
-    const length = walk(line, () => {}), at = Math.floor((t * 22 + i * 37) % (length * 3));
-    walk(line, (x, y, n) => { if (n <= at && n > at - 5 && depth(x, y) > 12) { ctx.fillStyle = n === at ? '#e8ffff' : '#6fc3c9'; ctx.fillRect(x, y - top, 1, 1); if (n === at) glow(x, y - top, 8, COOL, .7); } });
-  });
-
   for (const koi of school) drawKoi(koi, top, t);
-  if (seen(reached, 40) && (scrollY + innerHeight * .7) / PX > current.y0) { glow(guideKoi.spine[4][0], guideKoi.spine[4][1] - top, 34, WARM, .6); drawKoi(guideKoi, top, t); }
+  if (seen(reached, 40)) { glow(guideKoi.spine[4][0], guideKoi.spine[4][1] - top, 34, WARM, .6); drawKoi(guideKoi, top, t); }
 
-  for (const l of lamps) {
-    stamp(LAMP, l.x - 3, l.y - top - 6, !l.lit);
-    if (l.lit) glow(l.x, l.y - top - 2, 40 * small, WARM, .75 * flicker);
-  }
-  if (!narrow) for (const { y, spot } of stones.stops) if (walkerY >= y - 14 && seen(y, 60)) glow(spot.x, spot.y - top, 50, WARM, .5);
   if (seen(fire.y, 130)) { drawHearth(top); glow(fire.x, fire.y - top - 20, 105, WARM, .62 * flicker); }
-  if (seen(walkerY, 70)) {
-    const legs = Math.abs(clamp((scrollY + innerHeight * .56) / PX, stones.y0, stones.y1) - walkerY) > 1 ? (Math.floor(stride / 4) % 2 ? WALKER.left : WALKER.right) : WALKER.still;
-    const y = walkerY - top - 10;
-    stamp([...WALKER[facing], ...legs], wx - 4, y);
-    ctx.fillStyle = PALETTE.k; ctx.fillRect(Math.round(wx) + 4, Math.round(y) + 7, 1, 2);
-    ctx.fillStyle = PALETTE.o; ctx.fillRect(Math.round(wx) + 3, Math.round(y) + 9, 3, 3);
-    ctx.fillStyle = PALETTE.y; ctx.fillRect(Math.round(wx) + 4, Math.round(y) + 9, 1, 2);
-    glow(wx + 4, y + 10, 46 * small, WARM, flicker);
-  }
 }
 
 function tick(now) {

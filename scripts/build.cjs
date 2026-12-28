@@ -1,8 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { experience, projects, interests } = require('../src/content.cjs');
-const { experienceStop, projectStop, interest } = require('../src/render.cjs');
+const { experience, projects } = require('../src/content.cjs');
+const { experienceStop, projectStop } = require('../src/render.cjs');
 const { nameSvg } = require('../src/name.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -36,7 +36,6 @@ function renderSite() {
     ['{{NAME}}', nameSvg()],
     ['{{EXPERIENCE}}', experience.map(experienceStop).join('\n')],
     ['{{PROJECTS}}', projects.map(projectStop).join('\n')],
-    ['{{INTERESTS}}', interests.map(interest).join('\n')],
     ['/* POND */', script]
   ]) html = insert(html, marker, value);
   return html;

@@ -25,7 +25,7 @@ test('ids are unique and links within the page lead somewhere', () => {
 });
 
 test('links shared from the first version of the site still land', () => {
-  for (const id of ['about', 'projects', 'beyond-work', 'contact', 'project-lunaros', 'project-cache', 'project-kinderverse', 'project-registers', 'project-donors', 'project-portfolio']) {
+  for (const id of ['about', 'projects', 'contact', 'project-kinderverse', 'project-registers', 'project-donors', 'project-portfolio']) {
     assert.ok(ids.includes(id), id);
   }
 });

@@ -11,7 +11,7 @@ const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 test('the build is deterministic and self-contained', () => {
   assert.equal(html, renderSite());
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+rel="stylesheet"|@import/);
-  assert.doesNotMatch(html, /\{\{[A-Z]+\}\}|\/\* (?:STYLES|BOARD) \*\//);
+  assert.doesNotMatch(html, /\{\{[A-Z]+\}\}|\/\* (?:STYLES|SCRIPT) \*\//);
 });
 
 test('every stop is in the page', () => {

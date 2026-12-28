@@ -69,4 +69,12 @@ const projects = [
   }
 ];
 
-module.exports = { experience, projects };
+// From the resume.
+const toolkit = [
+  { name: 'Agentic AI', items: ['Multi-agent systems', 'Agent orchestration', 'Agentic RAG', 'MCP servers and clients', 'Tool calling', 'Context engineering', 'Human-in-the-loop design'] },
+  { name: 'Agent platforms', items: ['watsonx Orchestrate and ADK (L4 certified)', 'watsonx.ai (L3)', 'IBM Bob (L3)', 'watsonx.governance', 'Claude Code', 'Codex', 'Cursor', 'Copilot'] },
+  { name: 'Languages and frameworks', items: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C', 'SQL', 'React', 'Next.js', 'FastAPI', 'PyTorch'] },
+  { name: 'Cloud and DevOps', items: ['Docker', 'Kubernetes', 'OpenShift', 'GitHub Actions', 'PostgreSQL', 'Supabase', 'Vercel', 'IBM Cloud'] }
+];
+
+module.exports = { experience, projects, toolkit };

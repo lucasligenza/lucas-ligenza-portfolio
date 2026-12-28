@@ -42,4 +42,6 @@ ${media}${paragraphs(item.text)}${item.more ? list(item.more, 'points') : ''}${i
 ${item.links ? `<p class="links">${item.links.map(external).join('')}</p>` : ''}`, `project-${item.id}`);
 }
 
-module.exports = { icon, experienceStop, projectStop };
+const toolCard = group => `<li class="card tool"><h3>${escape(group.name)}</h3>${list(group.items, 'kit')}</li>`;
+
+module.exports = { toolCard, icon, experienceStop, projectStop };

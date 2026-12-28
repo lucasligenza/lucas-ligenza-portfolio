@@ -4,7 +4,7 @@ A circuit board, drawn in glowing pixels and ASCII. A charge leaves the processo
 
 **[Visit the site](https://lucas-ligenza-portfolio.vercel.app/)**
 
-![The top of the site: my name in pixel letters on dark water, beside a processor full of ones and zeros, on a purple circuit board.](docs/images/preview.png)
+![The top of the site: my name in pixel letters beside a processor full of ones and zeros, on a purple circuit board.](docs/images/preview.png)
 
 ## How it works
 
@@ -13,19 +13,23 @@ There are no runtime dependencies. The page is plain HTML and CSS, readable with
 - **The traces follow the page.** They are laid from the position of the stops, and laid again when the page changes shape.
 - **The board is baked in tiles** as you reach them. Wiring, parts and unlit chips are drawn once.
 - **Everything that moves is redrawn on one small canvas** about 30 times a second: the charge, the bits beside it, lit chips and the sign. It scrolls with the page, so nothing slides out of place.
+- **The hardware beside each chip is about the work**: agents passing messages at IBM, registers flipping at Broadcom, logic gates for Pondputer. It wakes with its chip.
+- **The wiring reacts.** It lights around the mouse and in rings from a click.
 - **Motion is optional.** The Pause button stops it, and it starts paused when your system asks for reduced motion. The charge still follows your scrolling.
 
 ## Change what it says
 
-Experience and projects are in [`src/content.cjs`](src/content.cjs). Add an entry to a list and its chip appears on the board. Logos are drawn as text in [`src/icons.cjs`](src/icons.cjs), one character per pixel.
+Experience, projects and skills are in [`src/content.cjs`](src/content.cjs). Add an entry to a list and its chip appears on the board. Logos are drawn as text in [`src/icons.cjs`](src/icons.cjs), one character per pixel.
 
 | File | What it is |
 | --- | --- |
-| `src/content.cjs` | Every stop |
+| `src/content.cjs` | Every stop, and the skills |
 | `src/icons.cjs` | Pixel logos |
 | `src/index.html` | The page around the stops |
 | `src/style.css` | Layout, type and color |
+| `src/stage.js` | The pixel engine: tiles, characters, glow, motion controls |
 | `src/board.js` | The painted board |
+| `src/motifs.js` | The small moving pictures beside each chip |
 | `src/name.cjs`, `src/render.cjs` | Build-time drawing of the name and the stops |
 | `scripts/build.cjs` | Assembles one self-contained page in `dist/` |
 

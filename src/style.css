@@ -34,7 +34,7 @@ a { color: var(--ivory); text-underline-offset: 4px; }
 .bar .mark { color: var(--gold); font-size: 24px; font-weight: 600; }
 #motion { min-width: 78px; justify-content: center; }
 
-.hero, .trail, .contact { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.hero, .trail, .toolkit, .contact { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .hero { min-height: max(680px, 100svh); display: flex; align-items: center; padding: 110px 0 90px; }
 .hero-copy { width: min(500px, 50vw); }
 .name { display: block; width: 100%; height: auto; }
@@ -61,6 +61,8 @@ h2 { font-size: clamp(38px, 3.6vw, 50px); font-weight: 600; line-height: 1.05; c
 .stop:nth-child(even) .card { grid-area: 1 / 1; }
 .icon { display: block; width: calc(var(--w) * 3px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 12px rgba(255, 176, 84, .5)); transition: filter .35s, opacity .35s; }
 /* A chip is dark until the charge reaches it. */
+.tool .kit li { transition: border-color .35s; }
+.tool.on .kit li { border-color: #a87a35; }
 .live .stop:not(.on) .icon { filter: grayscale(1) brightness(.75); opacity: .55; }
 img.icon { width: 132px; image-rendering: auto; }
 
@@ -79,6 +81,16 @@ img.icon { width: 132px; image-rendering: auto; }
 .tags { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 14px; color: var(--soft); font-size: 17px; line-height: 1.4; }
 .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 8px !important; font-size: 19px; }
 .links a { display: flex; align-items: center; min-height: 44px; }
+.toolkit { padding: 40px 0 150px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px 100px; margin-top: 44px; }
+.card.tool { padding: 22px 26px 24px; }
+.card.on { --line: #a87a35; }
+.tool h3 { font-size: 25px; }
+.kit { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.kit li { padding: 3px 11px; background: rgba(255, 194, 92, .09); border: 1px solid #5d4430; font-size: 16px; line-height: 1.45; }
+/* Gold contacts along the bottom, like a memory stick. */
+.tool::after { content: ''; position: absolute; left: 24px; right: 24px; bottom: -18px; height: 15px; background: repeating-linear-gradient(90deg, #b98a3e 0 12px, transparent 12px 18px); }
+.tool { position: relative; }
 .contact { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: 720px; padding: 80px 0 130px; }
 .mail { font: 600 18px 'IBM Plex Sans', system-ui, sans-serif; }
 .contact p { margin: 16px 0 28px; max-width: 32em; font-size: 18px; }
@@ -89,9 +101,11 @@ img.icon { width: 132px; image-rendering: auto; }
   .hero-copy { width: min(560px, 100%); }
   .name { max-width: 400px; }
   .trail { margin-right: 24px; margin-left: auto; width: calc(100% - 24px - 72px); }
+  .toolkit { margin-right: 24px; margin-left: auto; width: calc(100% - 24px - 72px); }
+  .tools { grid-template-columns: minmax(0, 1fr); gap: 52px; }
   .stop { display: block; min-height: 0; }
   .stop + .stop { margin-top: 64px; }
-  .stop .mark-spot { width: 150px; height: 150px; margin: 0 0 22px 8px; }
+  .stop .mark-spot { justify-self: start; width: 150px; height: 150px; margin: 0 0 22px 8px; }
   .icon { width: calc(var(--w) * 2px); }
   img.icon { width: 80px; }
 }
@@ -100,13 +114,15 @@ img.icon { width: 132px; image-rendering: auto; }
   .bar { width: calc(100% - 22px); top: 11px; font-size: 16px; padding: 0 2px; gap: 0; }
   .bar a, .bar button { padding: 0 9px; }
   #motion { min-width: 66px; }
-  .hero, .contact { width: calc(100% - 40px); }
+  .hero, .contact { width: calc(100% - 14px - 50px); margin-right: 14px; }
+  .wide { display: none !important; }
   .role { margin-top: 24px; font-size: 23px; }
   .intro { font-size: 17px; }
-  .trail { width: calc(100% - 14px - 50px); margin-right: 14px; padding-top: 90px; }
+  .trail, .toolkit { width: calc(100% - 14px - 50px); margin-right: 14px; }
+  .trail { padding-top: 90px; }
   .card { padding: 18px; }
   .card h3 { font-size: 27px; }
-  .contact { display: block; padding: 40px 0 90px 24px; }
+  .contact { display: block; padding: 40px 0 90px; }
   #sign { height: 260px; margin-top: 30px; }
   .mail { padding: 0 14px; }
 }

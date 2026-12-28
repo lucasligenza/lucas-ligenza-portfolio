@@ -1,8 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { experience, projects } = require('../src/content.cjs');
-const { experienceStop, projectStop } = require('../src/render.cjs');
+const { experience, projects, toolkit } = require('../src/content.cjs');
+const { experienceStop, projectStop, toolCard } = require('../src/render.cjs');
 const { nameSvg } = require('../src/name.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -28,15 +28,16 @@ const fontFaces = () => FONTS.map(([family, weight, file]) => {
 }).join('\n');
 
 function renderSite() {
-  const script = read('board.js');
-  new vm.Script(script, { filename: 'board.js' });
+  const script = `{\n'use strict';\n${read('stage.js')}\n${read('motifs.js')}\n${read('board.js')}}`;
+  new vm.Script(script, { filename: 'site.js' });
   let html = read('index.html');
   for (const [marker, value] of [
     ['/* STYLES */', `${fontFaces()}\n${read('style.css')}`],
     ['{{NAME}}', nameSvg()],
     ['{{EXPERIENCE}}', experience.map(experienceStop).join('\n')],
     ['{{PROJECTS}}', projects.map(projectStop).join('\n')],
-    ['/* BOARD */', script]
+    ['{{TOOLKIT}}', toolkit.map(toolCard).join('\n')],
+    ['/* SCRIPT */', script]
   ]) html = insert(html, marker, value);
   return html;
 }
